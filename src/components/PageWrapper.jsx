@@ -5,10 +5,10 @@
  * use this for sub-section stagger if needed.
  */
 
-import { motion } from 'framer-motion';
+import { motion as Motion } from 'framer-motion';
 
 const PageWrapper = ({ children }) => (
-  <motion.div
+  <Motion.div
     initial={{ opacity: 0, y: 24, filter: 'blur(2px)' }}
     animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
     exit={{ opacity: 0, y: -24, filter: 'blur(2px)' }}
@@ -16,7 +16,7 @@ const PageWrapper = ({ children }) => (
     style={{ width: '100%' }}
   >
     {children}
-  </motion.div>
+  </Motion.div>
 );
 
 export default PageWrapper;

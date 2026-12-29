@@ -28,7 +28,7 @@ export const KNOWLEDGE_BASE = {
 
   projects: [
     {
-      name: 'Mentii — Mental Health Support Platform',
+      name: 'Mentiii — Mental Health Support Platform',
       tech: ['React', 'Firebase', 'TensorFlow.js', 'Tailwind CSS'],
       description:
         'Full-stack mental health platform with CBT chatbot, sentiment analysis, and mood prediction. Serving real users with sub-2-second load time.',

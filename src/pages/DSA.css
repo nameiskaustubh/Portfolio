@@ -1,0 +1,14 @@
+.dsa-page { position: relative; overflow: clip; }
+.dsa-page .page-container > * { position: relative; }
+.dsa-methodology > h2 { display: flex; align-items: center; gap: 1rem; color: var(--color-text-secondary); }
+.dsa-methodology > h2::after { width: min(14rem, 30vw); height: 1px; background: linear-gradient(90deg, var(--color-accent-light), transparent); content: ''; }
+.dsa-phase { position: relative; overflow: hidden; border-left: 2px solid var(--color-accent-light) !important; background: var(--color-surface-secondary) !important; }
+.dsa-phase > div:first-child { align-self: start; color: var(--color-accent-light) !important; font-size: clamp(3rem, 6vw, 4.75rem) !important; }
+.dsa-connection,.dsa-goals > div { position: relative; overflow: hidden; border-radius: 0 var(--radius-lg) var(--radius-lg) 0 !important; }
+.dsa-connection { border-left: 2px solid var(--color-accent-light) !important; }
+.dsa-goals > div { border-top: 1px solid var(--color-border-strong) !important; }
+.dsa-manifesto { border-left: 2px solid var(--color-accent-warm); background: linear-gradient(115deg, var(--color-accent-wash-light), var(--color-bg-secondary) 55%) !important; }
+.dsa-manifesto > div:first-child { opacity: .45; }
+.dsa-page a:focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: 4px; }
+@media (max-width: 600px) { .dsa-phase { grid-template-columns: minmax(2.5rem, auto) minmax(0, 1fr) !important; gap: 1rem !important; padding: 1.25rem !important; } .dsa-phase ul { grid-template-columns: minmax(0, 1fr) !important; } .dsa-manifesto { padding: 1.5rem !important; } }
+@media (prefers-reduced-motion: reduce) { .dsa-phase { transition: none !important; } }

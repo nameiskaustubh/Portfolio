@@ -106,7 +106,7 @@ function JourneyTube() {
 }
 
 /* ─────────────────────────── Station Portal ────────────────────────── */
-function StationPortal({ id, z, colorHex, scale = 1, speed = 0.25 }) {
+function StationPortal({ z, colorHex, scale = 1, speed = 0.25 }) {
   const outer = useRef();
   const inner = useRef();
   const uTime = useRef({ value: 0 });

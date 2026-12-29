@@ -1,16 +1,6 @@
-/**
- * useJourneyEngine.js — Fixed Master Scroll ↔ 3D Brain
- *
- * FIXES APPLIED:
- * #4  — Engine returned as stable ref object (same identity across renders).
- *        GSAP ticker effect deps no longer include a re-created object.
- * #5  — Lenis scroll events used instead of window.scrollY to keep
- *        scrollProgress in sync with Lenis's virtual scroll position.
- * #6  — (consumed by Home.jsx) — engine itself is stable now.
- */
+/** Tracks Lenis scroll and pointer state without starting a separate animation loop. */
 
 import { useRef, useEffect, useCallback } from 'react';
-import gsap from 'gsap';
 
 /* ── Station definitions ── */
 export const STATIONS = [
@@ -29,7 +19,6 @@ const lerp         = (a, b, t) => a + (b - a) * t;
 const easeOutCubic = (t) => 1 - Math.pow(1 - Math.max(0, Math.min(1, t)), 3);
 
 export function useJourneyEngine() {
-  /* ── All hot-path state in refs (zero re-renders on scroll) ── */
   const scrollProgress = useRef(0);
   const cameraTargetZ  = useRef(CAMERA_START_Z);
   const cameraCurrentZ = useRef(CAMERA_START_Z);
@@ -41,9 +30,6 @@ export function useJourneyEngine() {
   const sectionCallbacks = useRef({});
   const lastActive       = useRef('');
 
-  /* FIX #4: Stable engine object — same reference every render.
-     3D components and GSAP tickers read from this without
-     causing effect re-runs. */
   const engineRef = useRef({
     scrollProgress,
     cameraTargetZ,
@@ -53,7 +39,6 @@ export function useJourneyEngine() {
     mouse,
     activeStation,
   });
-  // engineRef.current fields are the refs themselves — always stable
 
   const onStation = useCallback((id, fn) => {
     sectionCallbacks.current[id] = fn;
@@ -77,22 +62,19 @@ export function useJourneyEngine() {
 
   useEffect(() => {
     let lastScroll = 0;
-    let rafId      = null;
-    let mounted    = true;
-
     const getTotalH = () => Math.max(1, document.body.scrollHeight - window.innerHeight);
 
-    /* FIX #5: Prefer Lenis scroll events for accurate virtual scroll position.
-       Fall back to native window.scroll if Lenis isn't initialised yet. */
     const handleScroll = (scrollY) => {
       const raw      = scrollY / getTotalH();
       const progress = Math.max(0, Math.min(1, raw));
 
-      velocity.current        = (scrollY - lastScroll) * 0.01;
-      lastScroll              = scrollY;
-      scrollProgress.current  = progress;
+      velocity.current = (scrollY - lastScroll) * 0.01;
+      speed.current = Math.abs(velocity.current);
+      lastScroll = scrollY;
+      scrollProgress.current = progress;
 
       updateCameraFromProgress(progress);
+      cameraCurrentZ.current = cameraTargetZ.current;
 
       for (let i = STATIONS.length - 1; i >= 0; i--) {
         if (progress >= STATIONS[i].threshold - 0.02) {
@@ -102,60 +84,29 @@ export function useJourneyEngine() {
       }
     };
 
-    /* Try Lenis first (fires during smooth scroll animation) */
     const onLenisScroll = ({ scroll }) => handleScroll(scroll);
-
-    /* Native fallback */
     const onNativeScroll = () => handleScroll(window.scrollY);
+    const usesLenis = Boolean(window.__lenis__);
+    if (usesLenis) window.__lenis__.on('scroll', onLenisScroll);
+    else window.addEventListener('scroll', onNativeScroll, { passive: true });
 
-    /* Register on Lenis if available, otherwise native */
-    const attachListeners = () => {
-      if (window.__lenis__) {
-        window.__lenis__.on('scroll', onLenisScroll);
-      } else {
-        window.addEventListener('scroll', onNativeScroll, { passive: true });
-      }
-    };
-
-    /* Mouse tracking */
     const onMouseMove = (e) => {
       mouse.current.tx = (e.clientX / window.innerWidth  - 0.5) * 2;
       mouse.current.ty = (e.clientY / window.innerHeight - 0.5) * 2;
+      mouse.current.x = mouse.current.tx;
+      mouse.current.y = mouse.current.ty;
     };
 
-    /* rAF: smooth mouse + smooth speed */
-    const tick = () => {
-      if (!mounted) return;
-      mouse.current.x += (mouse.current.tx - mouse.current.x) * 0.055;
-      mouse.current.y += (mouse.current.ty - mouse.current.y) * 0.055;
-
-      const absVel = Math.abs(velocity.current);
-      speed.current += (absVel - speed.current) * 0.08;
-      cameraCurrentZ.current += (cameraTargetZ.current - cameraCurrentZ.current) * 0.06;
-
-      rafId = requestAnimationFrame(tick);
-    };
-
-    attachListeners();
     window.addEventListener('mousemove', onMouseMove, { passive: true });
-    rafId = requestAnimationFrame(tick);
-    handleScroll(window.scrollY); // init
+    handleScroll(window.scrollY);
 
     return () => {
-      mounted = false;
-      if (window.__lenis__) {
-        window.__lenis__.off('scroll', onLenisScroll);
-      } else {
-        window.removeEventListener('scroll', onNativeScroll);
-      }
+      if (usesLenis) window.__lenis__?.off('scroll', onLenisScroll);
+      else window.removeEventListener('scroll', onNativeScroll);
       window.removeEventListener('mousemove', onMouseMove);
-      cancelAnimationFrame(rafId);
     };
   }, [activateStation, updateCameraFromProgress]);
 
-  /* FIX #4: Return the stable engineRef.current object.
-     Callers do: const engineRef = useRef(engine)
-     This way engineRef.current never changes identity. */
   return {
     ...engineRef.current,
     onStation,

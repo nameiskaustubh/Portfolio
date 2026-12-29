@@ -10,7 +10,6 @@ const MessageBubble = ({ message, profileColor }) => {
 
   const isUser      = role === 'user';
   const isSystem    = role === 'system';
-  const isAssistant = role === 'assistant';
 
   return (
     <div className={`flex ${isUser ? 'justify-end' : 'justify-start'}`}>

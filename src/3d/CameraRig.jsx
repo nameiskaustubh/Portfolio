@@ -47,7 +47,6 @@ export default function CameraRig({ engineRef }) {
     if (!eng) return;
 
     const targetZ = eng.cameraTargetZ?.current ?? 0;
-    const vel     = eng.velocity?.current       ?? 0;
     const spd     = eng.speed?.current          ?? 0;
     const mx      = eng.mouse?.current?.x       ?? 0;
     const my      = eng.mouse?.current?.y       ?? 0;

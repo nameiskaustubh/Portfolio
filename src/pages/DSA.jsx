@@ -11,9 +11,11 @@
  */
 
 import React, { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
+import PageIntro from '../components/ui/PageIntro';
+import { motion as Motion } from 'framer-motion';
 import gsap from 'gsap';
 import ScrollTrigger from 'gsap/ScrollTrigger';
+import './DSA.css';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -86,15 +88,14 @@ const methodology = [
 
 /* ── Stat card ── */
 const StatCard = ({ value, label, color, sublabel }) => (
-  <motion.div
+  <Motion.div
+    className="ui-card ui-card--secondary"
     initial={{ opacity: 0, y: 30, scale: 0.95 }}
     whileInView={{ opacity: 1, y: 0, scale: 1 }}
     viewport={{ once: true }}
     transition={{ duration: 0.6 }}
     style={{
-      background: 'var(--bg-1)',
       border: `1px solid ${color}30`,
-      borderRadius: '16px',
       padding: '2rem',
       textAlign: 'center',
       position: 'relative',
@@ -113,7 +114,7 @@ const StatCard = ({ value, label, color, sublabel }) => (
         {sublabel}
       </div>
     )}
-  </motion.div>
+  </Motion.div>
 );
 
 /* ── Skeleton loader ── */
@@ -205,27 +206,15 @@ const DSA = () => {
   }, []);
 
   return (
-    <div style={{ background: 'var(--bg-0)', minHeight: '100vh', color: 'var(--text-1)' }}>
-      <div style={{ maxWidth: '1100px', margin: '0 auto', padding: '8rem 2.5rem 6rem' }}>
-
-        {/* Header */}
-        <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8 }} style={{ marginBottom: '6rem' }}>
-          <div className="label" style={{ marginBottom: '1.5rem' }}>Data Structures & Algorithms</div>
-          <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(3rem, 8vw, 7rem)', letterSpacing: '0.01em', lineHeight: 0.95, marginBottom: '1.5rem' }}>
-            SHARPENING<br />
-            <span style={{ color: 'var(--accent)' }}>THE BLADE</span>
-          </h1>
-          <p style={{ fontFamily: 'var(--font-body)', fontSize: '1rem', color: 'var(--text-3)', maxWidth: '520px', lineHeight: 1.7 }}>
-            Systematic practice in algorithmic problem-solving — building both teaching foundations and engineering discipline.
-            Not competitive programming — <em style={{ color: 'var(--text-2)' }}>deliberate skill development</em>.
-          </p>
-        </motion.div>
+    <div className="page-shell dsa-page" data-tour="achievements">
+      <div className="page-container">
+        <PageIntro eyebrow="Data Structures &amp; Algorithms" title={<>SHARPENING<br /><span className="page-intro__accent">THE BLADE</span></>} description="Systematic practice in algorithmic problem-solving — building both teaching foundations and engineering discipline. Not competitive programming — deliberate skill development." />
 
         {/* Stats */}
         {loading && <StatsSkeletons />}
 
         {!loading && error && (
-          <motion.div
+          <Motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             role="status"
@@ -237,7 +226,7 @@ const DSA = () => {
                 LeetCode →
               </a>
             </p>
-          </motion.div>
+          </Motion.div>
         )}
 
         {!loading && stats && (
@@ -263,16 +252,17 @@ const DSA = () => {
         )}
 
         {/* Methodology */}
-        <div style={{ marginBottom: '5rem' }}>
-          <div className="label" style={{ marginBottom: '2.5rem' }}>Learning Methodology</div>
+        <section className="dsa-methodology" style={{ marginBottom: '5rem' }} aria-labelledby="dsa-methodology-heading">
+          <h2 className="label" id="dsa-methodology-heading" style={{ marginBottom: '2.5rem' }}>Learning Methodology</h2>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
             {methodology.map((m, i) => (
-              <motion.div
+              <Motion.div
                 key={m.num}
                 initial={{ opacity: 0, x: -30 }}
                 whileInView={{ opacity: 1, x: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.7, delay: i * 0.12 }}
+                className="dsa-phase"
                 style={{ display: 'grid', gridTemplateColumns: 'auto 1fr', gap: '2rem', background: 'var(--bg-1)', border: '1px solid var(--border)', borderRadius: '16px', padding: '2rem', transition: 'border-color 0.3s ease' }}
                 whileHover={{ borderColor: `${m.color}40` }}
               >
@@ -292,35 +282,35 @@ const DSA = () => {
                     ))}
                   </ul>
                 </div>
-              </motion.div>
+              </Motion.div>
             ))}
           </div>
-        </div>
+        </section>
 
         {/* Teaching Connection */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '1rem', marginBottom: '5rem' }}>
+        <section className="dsa-connections" aria-label="How DSA practice connects with teaching and engineering" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '1rem', marginBottom: '5rem' }}>
           {[
             { title: 'Reinforces Teaching',    color: 'var(--accent)',      body: "DSA practice keeps me sharp in the concepts I teach. When explaining recursion or graph traversal, I draw from recent experience, not just textbooks." },
             { title: 'Problem-Solving Frame',  color: 'var(--accent-warm)', body: 'My systematic approach to DSA directly translates to how I teach students to decompose complex, multi-part problems.' },
             { title: 'Code Quality Standards', color: 'var(--accent-cyan)', body: 'Writing clean, efficient solutions daily helps me set and maintain high coding standards when reviewing student project code.' },
           ].map((c) => (
-            <motion.div key={c.title} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.6 }}
+            <Motion.div className="dsa-connection" key={c.title} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.6 }}
               style={{ background: 'var(--bg-1)', border: '1px solid var(--border)', borderRadius: '16px', padding: '1.75rem' }}
             >
               <div style={{ width: '20px', height: '2px', background: c.color, borderRadius: '1px', marginBottom: '1rem' }} />
               <h3 style={{ fontFamily: 'var(--font-body)', fontSize: '0.95rem', fontWeight: 700, color: 'var(--text-1)', marginBottom: '0.5rem' }}>{c.title}</h3>
               <p style={{ fontFamily: 'var(--font-body)', fontSize: '0.82rem', color: 'var(--text-3)', lineHeight: 1.6 }}>{c.body}</p>
-            </motion.div>
+            </Motion.div>
           ))}
-        </div>
+        </section>
 
         {/* Goals */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '1rem', marginBottom: '5rem' }}>
+        <section className="dsa-goals" aria-label="DSA practice goals" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '1rem', marginBottom: '5rem' }}>
           {[
             { heading: '2025–26 Objectives', items: ['300+ problems solved by mid-2026', 'Strengthen DP and graph algorithms', 'Maintain daily solving consistency', 'Improve contest performance'], color: 'var(--accent)' },
             { heading: 'Long-term Vision',   items: ['Top 20% global LeetCode ranking', 'Comprehensive DSA teaching materials', 'Apply advanced algorithms in production', 'Mentor students through FAANG prep'], color: 'var(--accent-warm)' },
           ].map(({ heading, items, color }) => (
-            <motion.div key={heading} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.6 }}
+            <Motion.div key={heading} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.6 }}
               style={{ background: 'var(--bg-1)', border: '1px solid var(--border)', borderRadius: '16px', padding: '1.75rem' }}
             >
               <h3 style={{ fontFamily: 'var(--font-body)', fontSize: '0.95rem', fontWeight: 700, color: 'var(--text-1)', marginBottom: '1.25rem' }}>{heading}</h3>
@@ -332,12 +322,12 @@ const DSA = () => {
                   </li>
                 ))}
               </ul>
-            </motion.div>
+            </Motion.div>
           ))}
-        </div>
+        </section>
 
         {/* Manifesto */}
-        <motion.div initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.8 }}
+        <Motion.div className="dsa-manifesto" initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.8 }}
           style={{ padding: '3rem', background: 'var(--bg-1)', border: '1px solid var(--border)', borderRadius: '20px', position: 'relative', overflow: 'hidden' }}
         >
           <div style={{ position: 'absolute', top: '-50%', right: '-10%', width: '300px', height: '300px', background: 'radial-gradient(circle, rgba(129,140,248,0.07) 0%, transparent 70%)', pointerEvents: 'none' }} />
@@ -353,7 +343,7 @@ const DSA = () => {
               </p>
             ))}
           </div>
-        </motion.div>
+        </Motion.div>
 
       </div>
     </div>

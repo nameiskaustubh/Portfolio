@@ -1,0 +1,11 @@
+.cinematic-loader { overflow: hidden; background: radial-gradient(ellipse at 51% 51%, color-mix(in srgb, var(--accent) 13%, var(--bg-0)), var(--bg-0) 58%); }
+.cinematic-loader::before, .cinematic-loader::after { position: absolute; inset: -40%; border: 1px solid color-mix(in srgb, var(--accent) 12%, transparent); border-radius: 50%; content: ''; transform: rotate(-18deg) scaleY(.32); pointer-events: none; }
+.cinematic-loader::after { inset: -32%; border-color: color-mix(in srgb, var(--accent-warm) 12%, transparent); transform: rotate(24deg) scaleY(.22); }
+.cinematic-loader__monogram { position: absolute; top: 50%; left: 50%; display: flex; align-items: center; gap: .08em; color: color-mix(in srgb, var(--accent) 12%, transparent); font: 400 clamp(9rem, 32vw, 27rem)/.7 var(--font-display); letter-spacing: -.09em; transform: translate(-50%, -58%); pointer-events: none; }
+.cinematic-loader__monogram span:last-child { color: color-mix(in srgb, var(--accent-warm) 10%, transparent); }
+.cinematic-loader .progress-bar { height: 2px; background: color-mix(in srgb, var(--text-1) 12%, transparent); }
+.cinematic-loader .progress-bar-fill { background: linear-gradient(90deg, var(--accent), var(--accent-warm)); box-shadow: 0 0 18px var(--accent); }
+.cinematic-loader__skip { position: absolute; z-index: 30; right: clamp(1rem, 4vw, 3rem); bottom: clamp(1rem, 4vw, 3rem); min-height: 44px; border: 1px solid var(--border-hover); border-radius: 999px; padding: .65rem 1rem; background: color-mix(in srgb, var(--bg-1) 74%, transparent); color: var(--text-1); font: 600 .68rem var(--font-mono); letter-spacing: .06em; cursor: pointer; }
+.cinematic-loader__skip:hover, .cinematic-loader__skip:focus-visible { border-color: var(--accent); color: var(--accent); }
+.cinematic-loader__skip:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+@media (prefers-reduced-motion: reduce) { .cinematic-loader::before, .cinematic-loader::after { display: none; } }

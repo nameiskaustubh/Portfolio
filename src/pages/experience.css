@@ -1,0 +1,13 @@
+.experience-page { color: var(--text-1); }
+.experience-timeline { position: relative; display: grid; gap: .8rem; padding-left: 1.4rem; }
+.experience-timeline::before { content: ''; position: absolute; top: 1.25rem; bottom: 1.25rem; left: .43rem; width: 1px; background: var(--color-border-subtle); }
+.experience-timeline__progress { position: absolute; z-index: 1; top: 1.25rem; bottom: 1.25rem; left: .43rem; width: 1px; transform: scaleY(0); transform-origin: top; background: linear-gradient(var(--color-accent-warm), var(--color-accent-light)); box-shadow: 0 0 10px var(--color-accent-glow-soft); pointer-events: none; }
+.experience-card { position: relative; border-radius: var(--radius-lg); overflow: visible; }
+.experience-card::before { content: ''; position: absolute; left: -1.34rem; top: 1.5rem; width: .65rem; height: .65rem; border: 2px solid var(--experience-color); border-radius: 50%; background: var(--bg-0); box-shadow: 0 0 12px color-mix(in srgb,var(--experience-color),transparent 45%); }
+.experience-card summary { display: flex; gap: 1rem; align-items: flex-start; padding: 1.35rem 1.5rem; list-style: none; cursor: pointer; }
+.experience-card summary:focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: 3px; }
+.experience-card summary::-webkit-details-marker { display: none; }.experience-card__marker { width: 2px; flex: 0 0 2px; align-self: stretch; background: var(--experience-color); opacity: .72; }
+.experience-card__content { display: grid; gap: .35rem; flex: 1; }.experience-card__content .label { color: var(--experience-color); font-size: .58rem; }.experience-card__content strong { font-size: 1rem; line-height: 1.35; }.experience-card__institution { color: var(--text-2); font-size: .78rem; }.experience-card__summary { color: var(--text-3); font-size: .82rem; }
+.experience-card__chevron { flex: 0 0 auto; color: var(--text-3); transition: transform .22s ease; }.experience-card[open] .experience-card__chevron { transform: rotate(180deg); }
+.experience-card__details { max-height: 0; overflow: hidden; color: var(--text-2); font-size: .8rem; transition: max-height .3s var(--ease-smooth),padding .3s var(--ease-smooth); }.experience-card[open] .experience-card__details { max-height: 18rem; padding: 0 1.5rem 1.3rem 2.5rem; }.experience-card__details ul { display: grid; gap: .45rem; padding-left: 1rem; }
+@media(prefers-reduced-motion:reduce) { .experience-card__details,.experience-card__chevron { transition: none; } }

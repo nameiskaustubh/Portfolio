@@ -9,7 +9,7 @@
 
 import { KNOWLEDGE_BASE, detectIntent } from './knowledgeBase';
 
-const { profile, services, projects, expertise, contact } = KNOWLEDGE_BASE;
+const { profile, projects, expertise, contact } = KNOWLEDGE_BASE;
 
 /* ── Individual formatters ──────────────────────────────────── */
 

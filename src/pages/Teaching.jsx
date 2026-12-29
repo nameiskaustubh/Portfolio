@@ -8,17 +8,19 @@
  * - Course cards with expandable content
  */
 
-import React, { useEffect, useRef, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import gsap from 'gsap';
-import ScrollTrigger from 'gsap/ScrollTrigger';
+import React, { useState } from 'react';
+import PageIntro from '../components/ui/PageIntro';
+import SectionHeading from '../components/ui/SectionHeading';
+import Badge from '../components/ui/Badge';
+import Button from '../components/ui/Button';
+import { motion as Motion, AnimatePresence, useReducedMotion } from 'framer-motion';
+import './Teaching.css';
 
-gsap.registerPlugin(ScrollTrigger);
 
 const courses = [
   {
     code: 'PPS',
-    name: 'Programming & Problem Solving',
+    name: 'Programming and Problem Solving using Python',
     language: 'Python',
     level: 'First-Year Engineering',
     accentColor: 'var(--accent)',
@@ -65,228 +67,65 @@ const courses = [
     'Understand memory management and pointers',
     'Build a solid foundation for advanced programming and DSA'
   ],
-}
+  },
+  {
+    code: 'CPP',
+    name: 'C++ Programming',
+    language: 'C++',
+    level: 'Programming subject',
+    accentColor: 'var(--accent)',
+    topics: ['C++ syntax and core language features', 'Functions and modular programs', 'Classes and objects', 'Programming problem solving'],
+    approach: 'Build programming fluency in C++ and connect language constructs with object-oriented ideas.',
+    outcomes: ['Write structured C++ programs', 'Use classes and objects in program design'],
+  },
+  {
+    code: 'OOP',
+    name: 'Object-Oriented Programming',
+    language: 'Object-oriented concepts',
+    level: 'Programming subject',
+    accentColor: 'var(--accent-warm)',
+    topics: ['Classes and objects', 'Encapsulation and abstraction', 'Inheritance', 'Polymorphism'],
+    approach: 'Study object-oriented concepts through program design and implementation.',
+    outcomes: ['Model problems with classes and objects', 'Apply core object-oriented concepts in programs'],
+  },
+  {
+    code: 'OOPL',
+    name: 'Object-Oriented Programming Laboratory',
+    language: 'Programming laboratory',
+    level: 'Laboratory subject',
+    accentColor: 'var(--accent-cyan)',
+    topics: ['Implement classes and objects', 'Practice inheritance and polymorphism', 'Build and debug small programs'],
+    approach: 'Apply object-oriented concepts through hands-on programming exercises.',
+    outcomes: ['Implement object-oriented programs', 'Test and debug practical exercises'],
+  }
 ];
 
-const responsibilities = [
-  {
-    title: 'MCA Major Project Coordinator',
-    icon: '◈',
-    color: 'var(--accent)',
-    description:
-      'Oversee final-year MCA students through complete project lifecycle — from ideation to deployment.',
-    activities: [
-      'Guide teams through requirements analysis and system design',
-      'Review architectural decisions and technology choices',
-      'Conduct code reviews and technical evaluations',
-      'Coordinate project presentations and demonstrations',
-    ],
-  },
-  {
-    title: 'Class Coordinator — SY MCA',
-    icon: '◉',
-    color: 'var(--accent-warm)',
-    description:
-      'Administrative and academic coordination for the Second Year MCA batch.',
-    activities: [
-      'Academic scheduling and timetable coordination',
-      'Student grievance handling and counseling',
-      'Internal assessment management',
-      'Industry visit and workshop organization',
-    ],
-  },
-  {
-    title: 'Industrial Internship Coordination',
-    icon: '◎',
-    color: 'var(--accent-cyan)',
-    description:
-      'Facilitate industry connections and prepare MCA students for professional engineering environments.',
-    activities: [
-      'Connect students with technology companies',
-      'Prepare students for technical interviews',
-      'Monitor internship progress and learning outcomes',
-      'Bridge academic concepts with industry practices',
-    ],
-  },
+const courseGroups = [
+  { title: 'Programming foundations', eyebrow: 'Python and C', codes: ['PPS', 'FPL'] },
+  { title: 'Object-oriented programming', eyebrow: 'C++ and laboratory subjects', codes: ['CPP', 'OOP', 'OOPL'] },
 ];
-
-/* ---- Timeline node ---- */
-const TimelineNode = ({ item, index }) => {
-  const [expanded, setExpanded] = useState(false);
-
-  return (
-    <motion.div
-      initial={{ opacity: 0, x: -30 }}
-      whileInView={{ opacity: 1, x: 0 }}
-      viewport={{ once: true, amount: 0.2 }}
-      transition={{ duration: 0.7, delay: index * 0.15, ease: [0.22, 1, 0.36, 1] }}
-      style={{ display: 'flex', gap: '2rem', position: 'relative', zIndex: 1 }}
-    >
-      {/* Node */}
-      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', flexShrink: 0 }}>
-        <div
-          style={{
-            width: '44px',
-            height: '44px',
-            borderRadius: '50%',
-            background: 'var(--bg-0)',
-            border: `2px solid ${item.color}`,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            fontSize: '1.2rem',
-            color: item.color,
-            flexShrink: 0,
-            boxShadow: `0 0 20px ${item.color}30`,
-          }}
-        >
-          {item.icon}
-        </div>
-      </div>
-
-      {/* Content */}
-      <div
-        style={{
-          flex: 1,
-          paddingBottom: '3rem',
-          background: 'var(--bg-1)',
-          border: '1px solid var(--border)',
-          borderRadius: '16px',
-          padding: '1.75rem',
-          transition: 'border-color 0.3s ease',
-          cursor: 'pointer',
-        }}
-        onClick={() => setExpanded((e) => !e)}
-        onMouseEnter={(e) => (e.currentTarget.style.borderColor = item.color + '40')}
-        onMouseLeave={(e) => (e.currentTarget.style.borderColor = 'var(--border)')}
-      >
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'flex-start',
-            gap: '1rem',
-          }}
-        >
-          <h3
-            style={{
-              fontFamily: 'var(--font-body)',
-              fontSize: '1.1rem',
-              fontWeight: 700,
-              color: 'var(--text-1)',
-              marginBottom: '0.5rem',
-            }}
-          >
-            {item.title}
-          </h3>
-          <span
-            style={{
-              fontFamily: 'var(--font-mono)',
-              fontSize: '0.7rem',
-              color: 'var(--text-3)',
-              transition: 'transform 0.3s ease',
-              transform: expanded ? 'rotate(45deg)' : 'none',
-              flexShrink: 0,
-            }}
-          >
-            +
-          </span>
-        </div>
-
-        <p
-          style={{
-            fontFamily: 'var(--font-body)',
-            fontSize: '0.875rem',
-            color: 'var(--text-3)',
-            lineHeight: 1.6,
-          }}
-        >
-          {item.description}
-        </p>
-
-        <AnimatePresence>
-          {expanded && (
-            <motion.div
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: 'auto', opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
-              transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-              style={{ overflow: 'hidden' }}
-            >
-              <ul style={{ listStyle: 'none', marginTop: '1.25rem', paddingTop: '1.25rem', borderTop: '1px solid var(--border)' }}>
-                {item.activities.map((act, i) => (
-                  <li
-                    key={i}
-                    style={{
-                      display: 'flex',
-                      gap: '0.6rem',
-                      fontFamily: 'var(--font-body)',
-                      fontSize: '0.82rem',
-                      color: 'var(--text-3)',
-                      marginBottom: '0.5rem',
-                      lineHeight: 1.5,
-                    }}
-                  >
-                    <span style={{ color: item.color, flexShrink: 0 }}>→</span>
-                    {act}
-                  </li>
-                ))}
-              </ul>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
-    </motion.div>
-  );
-};
 
 /* ---- Course card ---- */
 const CourseCard = ({ course, index }) => {
   const [expanded, setExpanded] = useState(false);
+  const prefersReducedMotion = useReducedMotion();
+  const detailsId = `course-${course.code.toLowerCase()}-details`;
 
   return (
-    <motion.div
+    <Motion.div
+      className="glass-surface course-card"
+      id={`course-${course.code.toLowerCase()}`}
       initial={{ opacity: 0, y: 40 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.15 }}
-      transition={{ duration: 0.7, delay: index * 0.15 }}
-      style={{
-        background: 'var(--bg-1)',
-        border: '1px solid var(--border)',
-        borderRadius: '20px',
-        overflow: 'hidden',
-      }}
+      transition={{ duration: prefersReducedMotion ? 0 : 0.5, delay: prefersReducedMotion ? 0 : index * 0.08 }}
     >
       {/* Card header */}
-      <div
-        onClick={() => setExpanded((e) => !e)}
-        style={{
-          padding: '2rem',
-          cursor: 'pointer',
-          borderBottom: expanded ? '1px solid var(--border)' : 'none',
-          transition: 'background 0.2s ease',
-        }}
-        onMouseEnter={(e) => (e.currentTarget.style.background = 'var(--bg-2)')}
-        onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
-      >
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+      <button className="course-card__trigger" type="button" aria-expanded={expanded} aria-controls={expanded ? detailsId : undefined} onClick={() => setExpanded((e) => !e)}>
+        <div data-code={course.code} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
           <div>
             <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center', marginBottom: '0.75rem' }}>
-              <span
-                style={{
-                  fontFamily: 'var(--font-mono)',
-                  fontSize: '0.65rem',
-                  letterSpacing: '0.15em',
-                  padding: '0.25rem 0.75rem',
-                  borderRadius: '100px',
-                  background: `${course.accentColor}20`,
-                  color: course.accentColor,
-                  border: `1px solid ${course.accentColor}40`,
-                  textTransform: 'uppercase',
-                }}
-              >
-                {course.code}
-              </span>
+              <Badge variant="warning">{course.code}</Badge>
               <span
                 style={{
                   fontFamily: 'var(--font-mono)',
@@ -321,26 +160,24 @@ const CourseCard = ({ course, index }) => {
           </div>
 
           <span
-            style={{
-              fontFamily: 'var(--font-body)',
-              fontSize: '1.5rem',
-              color: 'var(--text-3)',
-              transform: expanded ? 'rotate(45deg)' : 'none',
-              transition: 'transform 0.3s ease',
-            }}
+              className="course-card__toggle"
+              aria-hidden="true"
+              style={{ transform: expanded ? 'rotate(45deg)' : 'none' }}
           >
             +
           </span>
         </div>
-      </div>
+      </button>
 
       <AnimatePresence>
         {expanded && (
-          <motion.div
+          <Motion.div
+            id={detailsId}
             initial={{ height: 0 }}
             animate={{ height: 'auto' }}
             exit={{ height: 0 }}
-            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: prefersReducedMotion ? 0 : 0.3, ease: [0.22, 1, 0.36, 1] }}
+            className="course-card__details"
             style={{ overflow: 'hidden' }}
           >
             <div
@@ -439,10 +276,10 @@ const CourseCard = ({ course, index }) => {
                 </ul>
               </div>
             </div>
-          </motion.div>
+          </Motion.div>
         )}
       </AnimatePresence>
-    </motion.div>
+    </Motion.div>
   );
 };
 
@@ -450,79 +287,60 @@ const CourseCard = ({ course, index }) => {
    MAIN COMPONENT
    ================================================================ */
 const Teaching = () => {
-  const timelineLineRef = useRef(null);
-
-  useEffect(() => {
-    if (!timelineLineRef.current) return;
-    gsap.fromTo(
-      timelineLineRef.current,
-      { scaleY: 0 },
-      {
-        scaleY: 1,
-        ease: 'none',
-        scrollTrigger: {
-          trigger: timelineLineRef.current,
-          start: 'top 80%',
-          end: 'bottom 20%',
-          scrub: true,
-        },
-      }
-    );
-  }, []);
+  const [lessonMode, setLessonMode] = useState(false);
 
   return (
-    <div style={{ background: 'var(--bg-0)', minHeight: '100vh', color: 'var(--text-1)' }}>
-      <div style={{ maxWidth: '1100px', margin: '0 auto', padding: '8rem 2.5rem 6rem' }}>
+    <div className="page-shell" data-tour="teaching">
+      <div className="page-container">
+        <PageIntro eyebrow="Teaching" title={<>PROGRAMMING<br /><span className="page-intro__accent">COURSE PORTFOLIO</span></>} description="C++, object-oriented programming and laboratory work, Python-based programming and problem solving, and fundamentals of programming languages." />
 
-        {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8 }}
-          style={{ marginBottom: '6rem' }}
-        >
-          <div
-            style={{
-              fontFamily: 'var(--font-mono)',
-              fontSize: '0.7rem',
-              letterSpacing: '0.2em',
-              textTransform: 'uppercase',
-              color: 'var(--text-3)',
-              marginBottom: '1.5rem',
-            }}
-          >
-            Teaching & Mentorship
+        <div className="teaching-lesson-control">
+          <div>
+            <span className="label">Explore the structure</span>
+            <p>Switch on Lesson mode for a labelled, plain-language map of the course structure.</p>
           </div>
-          <h1
-            style={{
-              fontFamily: 'var(--font-display)',
-              fontSize: 'clamp(3rem, 8vw, 7rem)',
-              letterSpacing: '0.01em',
-              color: 'var(--text-1)',
-              lineHeight: 0.95,
-              marginBottom: '1.5rem',
-            }}
-          >
-            SHAPING THE
-            <br />
-            <span style={{ color: 'var(--accent)' }}>NEXT BUILDERS</span>
-          </h1>
-          <p
-            style={{
-              fontFamily: 'var(--font-body)',
-              fontSize: '1rem',
-              color: 'var(--text-3)',
-              maxWidth: '500px',
-              lineHeight: 1.7,
-            }}
-          >
-            Preparing first-year engineers for systems thinking and guiding
-            MCA students toward industry-grade development.
-          </p>
-        </motion.div>
+          <button type="button" aria-pressed={lessonMode} aria-controls={lessonMode ? 'teaching-lesson-map' : undefined} onClick={() => setLessonMode((enabled) => !enabled)}>
+            {lessonMode ? 'Exit lesson mode' : 'Enter lesson mode'}
+          </button>
+        </div>
+
+        <AnimatePresence initial={false}>
+          {lessonMode && (
+            <Motion.section
+              id="teaching-lesson-map"
+              className="teaching-lesson-map"
+              aria-labelledby="teaching-lesson-heading"
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={{ duration: 0.3 }}
+            >
+              <h2 id="teaching-lesson-heading">Course structure in plain language</h2>
+              <p className="teaching-lesson-map__intro">
+                The ambient tree represents this course map: each branch is a subject group, and each labelled node is one of its listed courses. The course topics are the concepts covered; open a course below to read its teaching approach and student outcomes.
+              </p>
+              <ol className="teaching-lesson-map__groups">
+                {courseGroups.map((group) => (
+                  <li key={group.title}>
+                    <strong>{group.title}</strong>
+                    <span className="teaching-lesson-map__branch">{group.eyebrow}</span>
+                    <ol>
+                      {courses.filter((course) => group.codes.includes(course.code)).map((course) => (
+                        <li key={course.code}>
+                          <a href={`#course-${course.code.toLowerCase()}`}>{course.name}</a>
+                          <span>{course.topics.join(' · ')}</span>
+                        </li>
+                      ))}
+                    </ol>
+                  </li>
+                ))}
+              </ol>
+            </Motion.section>
+          )}
+        </AnimatePresence>
 
         {/* Stats */}
-        <motion.div
+        <Motion.div
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
@@ -539,10 +357,10 @@ const Teaching = () => {
           }}
         >
           {[
-            { val: '100+', label: 'Students Taught' },
-            { val: '10+',  label: 'Projects Coordinated' },
-            { val: '2',    label: 'Courses' },
-            { val: '3',    label: 'Roles Held' },
+            { val: `${courses.length}`, label: 'Subjects listed' },
+            { val: 'Python', label: 'PPS' },
+            { val: 'C', label: 'FPL' },
+            { val: 'C++', label: 'Programming' },
           ].map(({ val, label }) => (
             <div
               key={label}
@@ -576,78 +394,23 @@ const Teaching = () => {
               </div>
             </div>
           ))}
-        </motion.div>
+        </Motion.div>
 
-        {/* Courses */}
-        <div style={{ marginBottom: '6rem' }}>
-          <div
-            style={{
-              fontFamily: 'var(--font-mono)',
-              fontSize: '0.7rem',
-              letterSpacing: '0.2em',
-              textTransform: 'uppercase',
-              color: 'var(--text-3)',
-              marginBottom: '2rem',
-            }}
-          >
-            Courses Taught
-          </div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-            {courses.map((course, i) => (
-              <CourseCard key={course.code} course={course} index={i} />
-            ))}
-          </div>
+        {/* Courses grouped by academic subject area */}
+        <div className="teaching-course-groups">
+          {courseGroups.map((group) => (
+            <section className="teaching-course-group" key={group.title} aria-labelledby={`teaching-${group.codes[0].toLowerCase()}-heading`}>
+              <SectionHeading eyebrow={group.eyebrow} title={group.title} titleId={`teaching-${group.codes[0].toLowerCase()}-heading`} />
+              <div className="teaching-course-group__list">
+                {courses.filter((course) => group.codes.includes(course.code)).map((course) => (
+                  <CourseCard key={course.code} course={course} index={courses.indexOf(course)} />
+                ))}
+              </div>
+            </section>
+          ))}
         </div>
-
-        {/* Timeline — Academic Leadership */}
-        <div>
-          <div
-            style={{
-              fontFamily: 'var(--font-mono)',
-              fontSize: '0.7rem',
-              letterSpacing: '0.2em',
-              textTransform: 'uppercase',
-              color: 'var(--text-3)',
-              marginBottom: '2.5rem',
-            }}
-          >
-            Academic Leadership
-          </div>
-
-          <div style={{ position: 'relative' }}>
-            {/* Vertical timeline line */}
-            <div
-              style={{
-                position: 'absolute',
-                left: '21px',
-                top: '22px',
-                bottom: '22px',
-                width: '1px',
-                background: 'var(--border)',
-              }}
-            >
-              <div
-                ref={timelineLineRef}
-                style={{
-                  position: 'absolute',
-                  inset: 0,
-                  background: `linear-gradient(to bottom, var(--accent), var(--accent-warm))`,
-                  transformOrigin: 'top',
-                  transform: 'scaleY(0)',
-                }}
-              />
-            </div>
-
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-              {responsibilities.map((item, i) => (
-                <TimelineNode key={i} item={item} index={i} />
-              ))}
-            </div>
-          </div>
-        </div>
-
         {/* Philosophy */}
-        <motion.div
+        <Motion.div
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
@@ -702,41 +465,11 @@ const Teaching = () => {
             <span style={{ color: 'var(--accent)' }}>current development practices</span>{' '}
             directly into the classroom.
           </p>
-        </motion.div>
+        </Motion.div>
 
         {/* CTA */}
         <div style={{ marginTop: '5rem', textAlign: 'center' }}>
-          <a
-            href="/contact"
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '0.6rem',
-              padding: '0.9rem 2.5rem',
-              borderRadius: '100px',
-              border: '1px solid var(--border-hover)',
-              color: 'var(--text-1)',
-              fontFamily: 'var(--font-mono)',
-              fontSize: '0.75rem',
-              letterSpacing: '0.1em',
-              textTransform: 'uppercase',
-              textDecoration: 'none',
-              transition: 'all 0.3s ease',
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.borderColor = 'var(--accent)';
-              e.currentTarget.style.color = 'var(--accent)';
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.borderColor = 'var(--border-hover)';
-              e.currentTarget.style.color = 'var(--text-1)';
-            }}
-          >
-            Academic Collaboration
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M5 12h14M12 5l7 7-7 7" />
-            </svg>
-          </a>
+          <Button to="/contact" variant="outline">Academic Collaboration <span aria-hidden="true">↗</span></Button>
         </div>
       </div>
     </div>

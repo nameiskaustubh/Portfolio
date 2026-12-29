@@ -1,0 +1,212 @@
+.journey-scene {
+  position: fixed;
+  z-index: 0;
+  inset: 0;
+  display: grid;
+  overflow: hidden;
+  place-items: center;
+  pointer-events: none;
+}
+
+.journey-scene--static {
+  opacity: 0.42;
+}
+
+.journey-scene--static svg {
+  width: min(78vw, 68rem);
+  height: min(70vh, 48rem);
+  overflow: visible;
+  filter: drop-shadow(0 0 18px var(--color-accent-glow-soft));
+}
+
+.journey-scene--static line {
+  stroke: var(--color-accent-light);
+  stroke-width: 0.7;
+  opacity: 0.5;
+}
+
+.journey-scene--static circle {
+  fill: var(--color-accent-light);
+}
+
+.journey-scene--static text {
+  fill: var(--color-accent-light);
+  font: 9px var(--font-mono);
+  letter-spacing: 5px;
+}
+
+.journey-scene--canvas canvas {
+  display: block;
+}
+
+.road-trip-scene {
+  z-index: 2;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 70%, rgba(69, 54, 140, 0.15), transparent 38%);
+}
+
+.road-trip-hud {
+  position: absolute;
+  z-index: 20;
+  inset: 5.25rem 1.25rem 1.25rem;
+  pointer-events: none;
+  color: var(--color-text-primary);
+  font-family: var(--font-mono);
+}
+
+.road-trip-hud button {
+  pointer-events: auto;
+}
+
+.road-trip-caption {
+  position: absolute;
+  left: 0;
+  bottom: 5.5rem;
+  max-width: 19rem;
+  display: grid;
+  gap: 0.35rem;
+  padding: 0.75rem 0.9rem;
+  border-left: 1px solid #a99cff;
+  background: rgba(8, 7, 18, 0.72);
+  backdrop-filter: blur(10px);
+}
+
+.road-trip-caption span {
+  color: #a99cff;
+  font-size: 0.58rem;
+  letter-spacing: 0.12em;
+}
+
+.road-trip-caption strong {
+  font-size: 0.72rem;
+  line-height: 1.45;
+}
+
+.road-trip-mini-map {
+  position: absolute;
+  left: 50%;
+  bottom: 1.15rem;
+  width: min(42vw, 18rem);
+  height: 3px;
+  transform: translateX(-50%);
+  overflow: hidden;
+  background: rgba(169, 156, 255, 0.18);
+}
+
+.road-trip-mini-map span {
+  display: block;
+  height: 100%;
+  background: #a99cff;
+  box-shadow: 0 0 12px #a99cff;
+  transition: width 120ms linear;
+}
+
+.road-trip-tour,
+.road-trip-quiet {
+  position: absolute;
+  right: 0;
+  min-height: 44px;
+  border: 1px solid rgba(169, 156, 255, 0.55);
+  border-radius: 4px;
+  background: rgba(14, 12, 30, 0.84);
+  color: #f4f1ff;
+  cursor: pointer;
+  font: 600 0.68rem var(--font-mono);
+}
+
+.road-trip-tour {
+  bottom: 5.4rem;
+  width: 8.5rem;
+}
+
+.road-trip-quiet {
+  width: 5.7rem;
+}
+
+.road-trip-quiet:nth-of-type(2) { bottom: 2.5rem; }
+.road-trip-quiet:nth-of-type(3) { bottom: 0; }
+
+.road-trip-drive {
+  position: absolute;
+  left: 50%;
+  bottom: 2.2rem;
+  display: grid;
+  grid-template-columns: auto 44px 44px;
+  align-items: center;
+  gap: 0.35rem;
+  transform: translateX(-50%);
+}
+
+.road-trip-drive span {
+  margin-right: 0.35rem;
+  color: var(--color-text-muted);
+  font-size: 0.58rem;
+  text-transform: uppercase;
+}
+
+.road-trip-drive button {
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgba(169, 156, 255, 0.55);
+  border-radius: 50%;
+  background: rgba(14, 12, 30, 0.84);
+  color: #f4f1ff;
+}
+
+.road-trip-hint {
+  position: absolute;
+  left: 0;
+  bottom: 1.25rem;
+  color: var(--color-text-muted);
+  font-size: 0.58rem;
+  text-transform: uppercase;
+}
+
+@media (max-width: 767px) {
+  .journey-scene--static {
+    opacity: 0.3;
+  }
+
+  .journey-scene--static svg {
+    width: 96vw;
+    height: 56vh;
+  }
+
+  .road-trip-hud { inset: 4.75rem 0.75rem 0.75rem; }
+  .road-trip-caption { bottom: 7rem; max-width: 13rem; }
+  .road-trip-tour { bottom: 7rem; width: 7.5rem; }
+  .road-trip-quiet:nth-of-type(2) { bottom: 3.8rem; }
+  .road-trip-quiet:nth-of-type(3) { bottom: 1.35rem; }
+  .road-trip-drive { bottom: 3.2rem; }
+  .road-trip-mini-map { bottom: 1.15rem; }
+  .road-trip-hint { display: none; }
+}
+
+.road-trip-fallback {
+  position: fixed;
+  z-index: 30;
+  left: 50%;
+  bottom: 1rem;
+  width: min(calc(100vw - 1.5rem), 34rem);
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid rgba(169, 156, 255, 0.35);
+  border-radius: 6px;
+  background: rgba(10, 8, 22, 0.92);
+  color: var(--color-text-primary);
+  font: 0.68rem/1.45 var(--font-mono);
+}
+
+.road-trip-fallback button {
+  min-height: 44px;
+  flex: 0 0 auto;
+  border: 1px solid rgba(169, 156, 255, 0.55);
+  border-radius: 4px;
+  background: #17132a;
+  color: #fff;
+  cursor: pointer;
+}
