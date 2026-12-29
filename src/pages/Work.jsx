@@ -7,12 +7,16 @@
  * - CTA links open with transform + icon animation
  */
 
-import React, { useState, useRef, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import gsap from 'gsap';
-import ScrollTrigger from 'gsap/ScrollTrigger';
-
-gsap.registerPlugin(ScrollTrigger);
+import { useState } from 'react';
+import { motion as Motion, AnimatePresence } from 'framer-motion';
+import { ChevronDown, ExternalLink, Github } from 'lucide-react';
+import mentiiCover from '../components/assets/mentiii.webp';
+import pasteCover from '../components/assets/Paste.webp';
+import weatherCover from '../components/assets/weather.webp';
+import colorMazeCover from '../components/assets/colormaz.webp';
+import Badge from '../components/ui/Badge';
+import PageIntro from '../components/ui/PageIntro';
+import './Work.css';
 
 /* ================================================================
    DATA
@@ -20,14 +24,15 @@ gsap.registerPlugin(ScrollTrigger);
 const projects = [
   {
     id: 1,
-    title: 'Mentii',
+    title: 'Mentiii',
     subtitle: 'Mental Health Support Platform',
     category: 'fullstack',
     year: '2024',
     type: 'Major Academic Project',
-    badge: 'Featured',
+    badge: 'Featured / 02',
     badgeColor: 'var(--accent)',
     accentColor: '#818cf8',
+    cover: mentiiCover,
     problem:
       'Students lack accessible, stigma-free mental health resources. Traditional counseling barriers — cost, availability, privacy — prevent early intervention.',
     decisions: [
@@ -58,6 +63,7 @@ const projects = [
     type: 'Portfolio Project',
     badge: null,
     accentColor: '#fbbf24',
+    cover: pasteCover,
     problem:
       'Persistent, searchable clipboard history with cross-session sharing capabilities.',
     decisions: [
@@ -87,6 +93,7 @@ const projects = [
     type: 'API Integration Project',
     badge: null,
     accentColor: '#22d3ee',
+    cover: weatherCover,
     problem:
       'Location-based weather with forecasting, graceful offline handling, and mobile-first UX.',
     decisions: [
@@ -117,6 +124,7 @@ const projects = [
     badge: 'Experimental',
     badgeColor: 'var(--accent-warm)',
     accentColor: '#f472b6',
+    cover: colorMazeCover,
     problem:
       'Exploring correlation between color preferences and emotional states through interactive gameplay.',
     decisions: [
@@ -134,106 +142,93 @@ const projects = [
     stack: ['JavaScript', 'Canvas API', 'Firebase', 'CSS3'],
     links: { github: '#', live: '#' },
   },
+  {
+    id: 5,
+    title: 'Autonest',
+    subtitle: 'Vehicle Purchasing Android Application',
+    category: 'mobile',
+    year: '',
+    type: 'Mobile Application',
+    badge: null,
+    accentColor: '#68c8bb',
+    problem: 'Vehicle purchasing experience for Android users.',
+    decisions: ['Flutter application', 'Firebase integration'],
+    outcome: [],
+    stack: ['Flutter', 'Firebase'],
+    links: { github: '#', live: '#' },
+  },
+  {
+    id: 6,
+    title: 'Carbookings.com',
+    subtitle: 'Car Booking Website',
+    category: 'fullstack',
+    year: '',
+    type: 'Web Application',
+    badge: null,
+    accentColor: '#e2a86f',
+    problem: 'Car booking website.',
+    decisions: ['PHP', 'HTML, CSS and JavaScript', 'MySQL'],
+    outcome: [],
+    stack: ['PHP', 'HTML', 'CSS', 'JavaScript', 'MySQL'],
+    links: { github: '#', live: '#' },
+  },
+  {
+    id: 7,
+    title: 'KodeDrishti',
+    subtitle: 'Education and Programming Platform',
+    category: 'education',
+    year: '',
+    type: 'Education Platform',
+    badge: null,
+    accentColor: '#9c8bea',
+    problem: 'Education and programming platform.',
+    decisions: [],
+    outcome: [],
+    stack: [],
+    links: { github: 'https://github.com/nameiskaustubh/KodeDrishti', live: '#' },
+  },
+  {
+    id: 8,
+    title: 'ML Journey OS',
+    subtitle: 'Machine Learning Learning and Progress Platform',
+    category: 'education',
+    year: '',
+    type: 'Learning Platform',
+    badge: 'Featured / 01',
+    badgeColor: 'var(--accent)',
+    accentColor: '#8aa6ee',
+    problem: 'Machine learning learning and progress platform.',
+    decisions: [],
+    outcome: [],
+    stack: [],
+    links: { github: 'https://github.com/nameiskaustubh/ml-journey-os', live: 'https://ml-journey-os.vercel.app/' },
+  },
 ];
 
 /* ================================================================
    PROJECT CARD
    ================================================================ */
-const ProjectCard = ({ project, index }) => {
-  const [hovered, setHovered] = useState(false);
-  const cardRef = useRef(null);
-  const glowRef = useRef(null);
-
-  const handleMouseMove = (e) => {
-    const card = cardRef.current;
-    if (!card) return;
-    const rect = card.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-    const cx = rect.width / 2;
-    const cy = rect.height / 2;
-    const rotX = ((y - cy) / cy) * -8;
-    const rotY = ((x - cx) / cx) * 8;
-
-    gsap.to(card, {
-      rotateX: rotX,
-      rotateY: rotY,
-      duration: 0.4,
-      ease: 'power2.out',
-      transformPerspective: 1200,
-    });
-
-    // Move glow
-    if (glowRef.current) {
-      glowRef.current.style.background = `radial-gradient(400px circle at ${x}px ${y}px, ${project.accentColor}15, transparent 60%)`;
-    }
-  };
-
-  const handleMouseLeave = () => {
-    gsap.to(cardRef.current, {
-      rotateX: 0,
-      rotateY: 0,
-      duration: 0.6,
-      ease: 'elastic.out(1, 0.4)',
-    });
-    if (glowRef.current) glowRef.current.style.background = 'transparent';
-    setHovered(false);
-  };
-
+const ProjectCard = ({ project, index, isOpen, onToggle }) => {
+  const titleId = `project-title-${project.id}`;
+  const caseStudyId = `project-case-study-${project.id}`;
   return (
-    <motion.article
-      initial={{ opacity: 0, y: 60 }}
+    <Motion.article
+      className={`project-card${project.badge?.startsWith('Featured') ? ' project-card--featured' : ''}${isOpen ? ' project-card--open' : ''}`}
+      initial={{ opacity: 0, y: 24 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.15 }}
-      transition={{ duration: 0.8, delay: index * 0.1, ease: [0.22, 1, 0.36, 1] }}
-      style={{ marginBottom: '2px' }}
+      transition={{ duration: 0.55, delay: Math.min(index * 0.04, .2), ease: [0.22, 1, 0.36, 1] }}
+      style={{ marginBottom: '2px', '--art-accent': project.accentColor }}
     >
-      <div
-        ref={cardRef}
-        onMouseMove={handleMouseMove}
-        onMouseEnter={() => setHovered(true)}
-        onMouseLeave={handleMouseLeave}
-        style={{
-          position: 'relative',
-          background: 'var(--bg-1)',
-          border: '1px solid var(--border)',
-          borderRadius: '20px',
-          overflow: 'hidden',
-          transformStyle: 'preserve-3d',
-          willChange: 'transform',
-          transition: 'border-color 0.3s ease',
-          cursor: 'none',
-        }}
-      >
-        {/* Mouse-track glow */}
-        <div
-          ref={glowRef}
-          style={{
-            position: 'absolute',
-            inset: 0,
-            pointerEvents: 'none',
-            zIndex: 1,
-            transition: 'background 0.1s',
-          }}
-        />
+      <div className="glass-surface project-card-surface">
+        <div className="project-artwork" style={{ '--art-accent': project.accentColor }}>
+          {project.cover ? <img src={project.cover} alt={`${project.title} project interface`} loading="lazy" /> : <><span className="project-artwork__orbit" aria-hidden="true" /><span className="project-artwork__title">{project.title}</span><span className="project-artwork__type">{project.type}</span></>}
+        </div>
 
-        {/* Accent stripe */}
-        <div
-          style={{
-            position: 'absolute',
-            top: 0,
-            left: 0,
-            right: 0,
-            height: '2px',
-            background: `linear-gradient(90deg, ${project.accentColor}, transparent)`,
-            opacity: hovered ? 1 : 0,
-            transition: 'opacity 0.4s ease',
-          }}
-        />
-
-        <div style={{ padding: 'clamp(1.5rem, 3vw, 2.5rem)', position: 'relative', zIndex: 2 }}>
+        <div className="project-card__summary" style={{ padding: 'clamp(1rem, 1.7vw, 1.4rem)', position: 'relative', zIndex: 2 }}>
           {/* Header */}
           <div
+            className="project-card__header"
             style={{
               display: 'flex',
               justifyContent: 'space-between',
@@ -254,21 +249,9 @@ const ProjectCard = ({ project, index }) => {
                 }}
               >
                 {project.badge && (
-                  <span
-                    style={{
-                      fontFamily: 'var(--font-mono)',
-                      fontSize: '0.65rem',
-                      letterSpacing: '0.1em',
-                      textTransform: 'uppercase',
-                      padding: '0.25rem 0.75rem',
-                      borderRadius: '100px',
-                      background: `${project.accentColor}20`,
-                      color: project.badgeColor,
-                      border: `1px solid ${project.accentColor}40`,
-                    }}
-                  >
+                  <Badge variant={project.badgeColor === 'var(--accent-warm)' ? 'warning' : 'violet'}>
                     {project.badge}
-                  </span>
+                  </Badge>
                 )}
                 <span
                   style={{
@@ -278,11 +261,12 @@ const ProjectCard = ({ project, index }) => {
                     letterSpacing: '0.1em',
                   }}
                 >
-                  {project.type} · {project.year}
+                  {project.type}{project.year ? ` · ${project.year}` : ''}
                 </span>
               </div>
 
               <h2
+                id={titleId}
                 style={{
                   fontFamily: 'var(--font-display)',
                   fontSize: 'clamp(2rem, 5vw, 3.5rem)',
@@ -306,7 +290,7 @@ const ProjectCard = ({ project, index }) => {
             </div>
 
             {/* Stack pills */}
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem', maxWidth: '280px' }}>
+            <div className="project-card__stack" style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem', maxWidth: '280px' }}>
               {project.stack.map((tech) => (
                 <span
                   key={tech}
@@ -327,18 +311,35 @@ const ProjectCard = ({ project, index }) => {
             </div>
           </div>
 
-          {/* Content grid */}
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
-              gap: '2rem',
-              marginBottom: '2rem',
-            }}
+          <button
+            className="project-case-study__toggle"
+            type="button"
+            aria-expanded={isOpen}
+            aria-controls={isOpen ? caseStudyId : undefined}
+            onClick={onToggle}
           >
+            {isOpen ? 'Close case study' : 'Open case study'}
+            <ChevronDown size={16} aria-hidden="true" />
+          </button>
+
+          <AnimatePresence initial={false}>
+            {isOpen && <Motion.div
+              id={caseStudyId}
+              className="project-case-study"
+              role="region"
+              aria-labelledby={titleId}
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: 'auto', opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+              style={{ overflow: 'hidden' }}
+            >
+          {/* Content grid */}
+          <div className="project-case-study__grid">
             {/* Problem */}
             <div>
-              <div
+              <h3
+                className="project-case-study__label"
                 style={{
                   fontFamily: 'var(--font-mono)',
                   fontSize: '0.65rem',
@@ -349,7 +350,7 @@ const ProjectCard = ({ project, index }) => {
                 }}
               >
                 Problem
-              </div>
+              </h3>
               <p
                 style={{
                   fontFamily: 'var(--font-body)',
@@ -363,8 +364,9 @@ const ProjectCard = ({ project, index }) => {
             </div>
 
             {/* Decisions */}
-            <div>
-              <div
+            {project.decisions.length > 0 && <div>
+              <h3
+                className="project-case-study__label"
                 style={{
                   fontFamily: 'var(--font-mono)',
                   fontSize: '0.65rem',
@@ -375,7 +377,7 @@ const ProjectCard = ({ project, index }) => {
                 }}
               >
                 Technical Decisions
-              </div>
+              </h3>
               <ul style={{ listStyle: 'none' }}>
                 {project.decisions.map((d, i) => (
                   <li
@@ -395,11 +397,12 @@ const ProjectCard = ({ project, index }) => {
                   </li>
                 ))}
               </ul>
-            </div>
+            </div>}
 
             {/* Outcome */}
-            <div>
-              <div
+            {project.outcome.length > 0 && <div>
+              <h3
+                className="project-case-study__label"
                 style={{
                   fontFamily: 'var(--font-mono)',
                   fontSize: '0.65rem',
@@ -410,7 +413,7 @@ const ProjectCard = ({ project, index }) => {
                 }}
               >
                 Outcome
-              </div>
+              </h3>
               <ul style={{ listStyle: 'none' }}>
                 {project.outcome.map((o, i) => (
                   <li
@@ -430,87 +433,38 @@ const ProjectCard = ({ project, index }) => {
                   </li>
                 ))}
               </ul>
-            </div>
+            </div>}
           </div>
 
           {/* Links */}
-          <div
-            style={{
-              display: 'flex',
-              gap: '0.75rem',
-              paddingTop: '1.5rem',
-              borderTop: '1px solid var(--border)',
-              flexWrap: 'wrap',
-            }}
-          >
-            <a
+          <div className="project-case-study__links">
+            {project.links.github !== '#' && <a
               href={project.links.github}
               target="_blank"
               rel="noopener noreferrer"
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '0.5rem',
-                padding: '0.65rem 1.5rem',
-                borderRadius: '100px',
-                background: 'var(--text-1)',
-                color: 'var(--bg-0)',
-                fontFamily: 'var(--font-mono)',
-                fontSize: '0.7rem',
-                letterSpacing: '0.1em',
-                textTransform: 'uppercase',
-                textDecoration: 'none',
-                fontWeight: 600,
-                transition: 'background 0.3s ease',
-              }}
-              onMouseEnter={(e) => (e.currentTarget.style.background = project.accentColor)}
-              onMouseLeave={(e) => (e.currentTarget.style.background = 'var(--text-1)')}
+              className="project-case-study__link project-case-study__link--source"
             >
-              <svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24">
-                <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
-              </svg>
+              <Github size={15} aria-hidden="true" />
               Source
-            </a>
+            </a>}
 
             {project.links.live !== '#' && (
               <a
                 href={project.links.live}
                 target="_blank"
                 rel="noopener noreferrer"
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '0.5rem',
-                  padding: '0.65rem 1.5rem',
-                  borderRadius: '100px',
-                  border: '1px solid var(--border-hover)',
-                  color: 'var(--text-2)',
-                  fontFamily: 'var(--font-mono)',
-                  fontSize: '0.7rem',
-                  letterSpacing: '0.1em',
-                  textTransform: 'uppercase',
-                  textDecoration: 'none',
-                  transition: 'border-color 0.3s, color 0.3s',
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.borderColor = project.accentColor;
-                  e.currentTarget.style.color = 'var(--text-1)';
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.borderColor = 'var(--border-hover)';
-                  e.currentTarget.style.color = 'var(--text-2)';
-                }}
+                className="project-case-study__link"
               >
-                <svg width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                  <path d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                </svg>
+                <ExternalLink size={15} aria-hidden="true" />
                 Live Demo
               </a>
             )}
           </div>
+            </Motion.div>}
+          </AnimatePresence>
         </div>
       </div>
-    </motion.article>
+    </Motion.article>
   );
 };
 
@@ -519,128 +473,120 @@ const ProjectCard = ({ project, index }) => {
    ================================================================ */
 const Work = () => {
   const [filter, setFilter] = useState('all');
-  const filterBarRef = useRef(null);
+  const [openProjectId, setOpenProjectId] = useState(null);
+  const [projectOrder, setProjectOrder] = useState(() => [8, ...projects.filter((project) => project.id !== 8).map((project) => project.id)]);
+  const [draggingId, setDraggingId] = useState(null);
+
+  const moveProject = (id, targetId) => {
+    if (!targetId || id === targetId) return;
+    setProjectOrder((current) => {
+      const next = [...current];
+      const from = next.indexOf(id);
+      const to = next.indexOf(targetId);
+      if (from < 0 || to < 0) return current;
+      next.splice(from, 1);
+      next.splice(to, 0, id);
+      return next;
+    });
+  };
 
   const filters = [
     { id: 'all',          label: 'All',         count: projects.length },
-    { id: 'fullstack',    label: 'Full-Stack',   count: 1 },
-    { id: 'frontend',     label: 'Frontend',     count: 2 },
-    { id: 'experimental', label: 'Experimental', count: 1 },
+    { id: 'fullstack',    label: 'Full-Stack',   count: projects.filter((p) => p.category === 'fullstack').length },
+    { id: 'frontend',     label: 'Frontend',     count: projects.filter((p) => p.category === 'frontend').length },
+    { id: 'mobile',       label: 'Mobile',       count: projects.filter((p) => p.category === 'mobile').length },
+    { id: 'education',    label: 'Education',    count: projects.filter((p) => p.category === 'education').length },
+    { id: 'experimental', label: 'Experimental', count: projects.filter((p) => p.category === 'experimental').length },
   ];
 
   const filtered = filter === 'all' ? projects : projects.filter((p) => p.category === filter);
+  const technologyCounts = projects.reduce((counts, project) => {
+    project.stack.forEach((technology) => { counts[technology] = (counts[technology] || 0) + 1; });
+    return counts;
+  }, {});
+  const topTechnologies = Object.entries(technologyCounts).sort((a, b) => b[1] - a[1]).slice(0, 5);
 
   return (
-    <div style={{ background: 'var(--bg-0)', color: 'var(--text-1)', minHeight: '100vh' }}>
-      <div style={{ maxWidth: '1300px', margin: '0 auto', padding: '8rem 2.5rem 6rem' }}>
+    <div className="page-shell" data-tour="work">
+      <div className="page-container page-container--wide">
+        <PageIntro eyebrow="Selected Work" title={<>ENGINEERING<br /><span className="page-intro__accent">PROJECT WORK</span></>} description="An index of current projects, including learning platforms, web applications, and experiments." />
 
-        {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-          style={{ marginBottom: '5rem' }}
-        >
-          <div
-            style={{
-              fontFamily: 'var(--font-mono)',
-              fontSize: '0.7rem',
-              letterSpacing: '0.2em',
-              textTransform: 'uppercase',
-              color: 'var(--text-3)',
-              marginBottom: '1.5rem',
-            }}
-          >
-            Selected Work
+        <section className="work-overview glass-surface" aria-label="Project portfolio overview">
+          <div className="work-overview__intro"><span className="label">Portfolio map</span><strong>{projects.length} documented projects</strong></div>
+          <div className="work-overview__bars" aria-label={filters.slice(1).map(({ label, count }) => `${count} ${label} projects`).join(', ')}>
+            {filters.slice(1).map((item) => {
+              const count = projects.filter((project) => project.category === item.id).length;
+              return <div className="work-overview__row" key={item.id} title={`${count} ${item.label.toLowerCase()} project${count === 1 ? '' : 's'}`}><span>{item.label}</span><div><i style={{ '--bar-size': `${(count / projects.length) * 100}%` }} /></div><b>{count}</b></div>;
+            })}
           </div>
-          <h1
-            style={{
-              fontFamily: 'var(--font-display)',
-              fontSize: 'clamp(3rem, 8vw, 7rem)',
-              letterSpacing: '0.01em',
-              color: 'var(--text-1)',
-              lineHeight: 0.95,
-              marginBottom: '1.5rem',
-            }}
-          >
-            ENGINEERING
-            <br />
-            <span style={{ color: 'var(--accent)' }}>CASE STUDIES</span>
-          </h1>
-          <p
-            style={{
-              fontFamily: 'var(--font-body)',
-              fontSize: '1rem',
-              color: 'var(--text-3)',
-              maxWidth: '500px',
-              lineHeight: 1.7,
-            }}
-          >
-            Problem-solving, technical decision-making, and production deployment.
-            Each project is documented as an engineering case study.
-          </p>
-        </motion.div>
+          <div className="work-overview__technology" aria-label="Most frequently listed project technologies">
+            <span className="label">Technology distribution</span>
+            <div>{topTechnologies.map(([technology, count]) => <span key={technology} title={`${technology} appears in ${count} project records`}><i style={{ '--technology-share': `${(count / projects.length) * 100}%` }} />{technology}<b>{count}</b></span>)}</div>
+          </div>
+        </section>
 
         {/* Filter Bar */}
-        <motion.div
-          ref={filterBarRef}
+        <Motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.2 }}
-          style={{
-            display: 'flex',
-            gap: '0.5rem',
-            marginBottom: '4rem',
-            background: 'var(--bg-1)',
-            border: '1px solid var(--border)',
-            borderRadius: '100px',
-            padding: '0.35rem',
-            width: 'fit-content',
-            flexWrap: 'wrap',
-          }}
+          className="work-filter-bar"
         >
           {filters.map((f) => (
             <button
               key={f.id}
-              onClick={() => setFilter(f.id)}
-              style={{
-                padding: '0.5rem 1.2rem',
-                borderRadius: '100px',
-                border: 'none',
-                fontFamily: 'var(--font-mono)',
-                fontSize: '0.72rem',
-                letterSpacing: '0.08em',
-                textTransform: 'uppercase',
-                background: filter === f.id ? 'var(--text-1)' : 'transparent',
-                color: filter === f.id ? 'var(--bg-0)' : 'var(--text-3)',
-                transition: 'all 0.3s ease',
-                cursor: 'none',
+              type="button"
+              className={`ui-button ui-button--sm ${filter === f.id ? 'ui-button--primary' : 'ui-button--ghost'}`}
+              aria-pressed={filter === f.id}
+              onClick={() => {
+                setFilter(f.id);
+                setOpenProjectId(null);
               }}
             >
               {f.label}
               <span style={{ opacity: 0.5, marginLeft: '0.4rem' }}>({f.count})</span>
             </button>
           ))}
-        </motion.div>
+        </Motion.div>
 
         {/* Projects */}
         <AnimatePresence mode="wait">
-          <motion.div
+          <Motion.div
             key={filter}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.3 }}
-            style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}
+            className="work-projects-grid"
           >
-            {filtered.map((project, i) => (
-              <ProjectCard key={project.id} project={project} index={i} />
+            {[...filtered].sort((a, b) => projectOrder.indexOf(a.id) - projectOrder.indexOf(b.id)).map((project, i, list) => (
+              <div
+                className={`sortable-project${project.badge?.startsWith('Featured') ? ' sortable-project--featured' : ''}${openProjectId === project.id ? ' sortable-project--expanded' : ''}${draggingId === project.id ? ' sortable-project--dragging' : ''}`}
+                key={project.id}
+                draggable
+                onDragStart={() => setDraggingId(project.id)}
+                onDragEnd={() => setDraggingId(null)}
+                onDragOver={(event) => event.preventDefault()}
+                onDrop={() => { moveProject(draggingId, project.id); setDraggingId(null); }}
+              >
+                <div className="sortable-project__controls" role="group" aria-label={`Reorder ${project.title}`}>
+                  <button type="button" aria-label={`Move ${project.title} up`} disabled={i === 0} onClick={() => moveProject(project.id, list[i - 1]?.id)}>↑</button>
+                  <button type="button" aria-label={`Move ${project.title} down`} disabled={i === list.length - 1} onClick={() => moveProject(project.id, list[i + 1]?.id)}>↓</button>
+                </div>
+                <ProjectCard
+                  project={project}
+                  index={i}
+                  isOpen={openProjectId === project.id}
+                  onToggle={() => setOpenProjectId((current) => current === project.id ? null : project.id)}
+                />
+              </div>
             ))}
-          </motion.div>
+          </Motion.div>
         </AnimatePresence>
 
         {/* Footer CTA */}
-        <motion.div
+        <Motion.div
+          className="work-footer-cta"
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
@@ -694,7 +640,7 @@ const Work = () => {
               <path d="M5 12h14M12 5l7 7-7 7" />
             </svg>
           </a>
-        </motion.div>
+        </Motion.div>
       </div>
     </div>
   );

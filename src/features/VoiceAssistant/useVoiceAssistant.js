@@ -42,11 +42,14 @@ export function useVoiceAssistant() {
   const recognitionRef    = useRef(null);
   const currentAudioRef   = useRef(null);
   const currentBlobUrlRef = useRef(null); // FIX #3: track URL for cleanup
+  const handleUserMessageRef = useRef(null);
+  const addMessageRef = useRef(null);
 
   /* ── Stable addMessage ── */
   const addMessage = useCallback((role, content) => {
     setMessages((prev) => [...prev, { role, content, timestamp: new Date() }]);
   }, []);
+  addMessageRef.current = addMessage;
 
   /* ── FIX #3: Cleanup blob URLs and audio on unmount ── */
   useEffect(() => {
@@ -79,7 +82,7 @@ export function useVoiceAssistant() {
       const text    = event.results[current][0].transcript;
       setTranscript(text);
       if (event.results[current].isFinal) {
-        handleUserMessage(text);
+        handleUserMessageRef.current?.(text);
         setTranscript('');
       }
     };
@@ -87,24 +90,14 @@ export function useVoiceAssistant() {
     recognition.onerror = (event) => {
       setIsListening(false);
       if (event.error === 'no-speech') {
-        addMessage('system', 'No speech detected. Please try again or use text input.');
+        addMessageRef.current?.('system', 'No speech detected. Please try again or use text input.');
       }
     };
 
     recognition.onend = () => setIsListening(false);
 
     recognitionRef.current = recognition;
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  // handleUserMessage intentionally omitted — stable via useCallback below
-
-  /* ── Welcome message on open ── */
-  useEffect(() => {
-    if (isOpen && messages.length === 0) {
-      const welcome = getWelcomeMessage(selectedVoice);
-      addMessage('assistant', welcome);
-      speakWithProxy(welcome, selectedVoice);
-    }
-  }, [isOpen]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []);
 
   /* ── FIX #1: TTS via backend proxy — zero API key on client ── */
   const speakWithProxy = useCallback(async (text, voice) => {
@@ -190,6 +183,16 @@ export function useVoiceAssistant() {
       setIsProcessing(false);
     }
   }, [selectedVoice, isMuted, addMessage, speakWithProxy]);
+  handleUserMessageRef.current = handleUserMessage;
+
+  /* ── Welcome message on open ── */
+  useEffect(() => {
+    if (isOpen && messages.length === 0) {
+      const welcome = getWelcomeMessage(selectedVoice);
+      addMessage('assistant', welcome);
+      speakWithProxy(welcome, selectedVoice);
+    }
+  }, [isOpen, messages.length, selectedVoice, addMessage, speakWithProxy]);
 
   /* ── Toggle speech recognition ── */
   const toggleListening = useCallback(() => {

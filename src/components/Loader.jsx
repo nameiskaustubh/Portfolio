@@ -13,6 +13,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
+import './loader.css';
 
 const Loader = ({ onComplete }) => {
   const loaderRef = useRef(null);
@@ -21,9 +22,17 @@ const Loader = ({ onComplete }) => {
   const subtitleRef = useRef(null);
   const progressRef = useRef(null);
   const panelsRef = useRef([]);
+  const skipRef = useRef(null);
   const [counter, setCounter] = useState(0);
 
   useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      onComplete?.();
+      return undefined;
+    }
+
+    skipRef.current?.focus({ preventScroll: true });
+
     const ctx = gsap.context(() => {
       const tl = gsap.timeline({
         onComplete: () => {
@@ -35,7 +44,7 @@ const Loader = ({ onComplete }) => {
       const obj = { val: 0 };
       tl.to(obj, {
         val: 100,
-        duration: 2.2,
+        duration: 0.85,
         ease: 'power2.inOut',
         onUpdate() {
           const v = Math.round(obj.val);
@@ -47,13 +56,13 @@ const Loader = ({ onComplete }) => {
       });
 
       // Phase 2: Pause at 100
-      tl.to({}, { duration: 0.3 });
+      tl.to({}, { duration: 0.08 });
 
       // Phase 3: Name reveal
       tl.fromTo(
         nameRef.current,
         { opacity: 0, y: 30 },
-        { opacity: 1, y: 0, duration: 0.6, ease: 'power3.out' },
+        { opacity: 1, y: 0, duration: 0.36, ease: 'power3.out' },
         '-=0.2'
       );
 
@@ -61,18 +70,18 @@ const Loader = ({ onComplete }) => {
       tl.fromTo(
         subtitleRef.current,
         { opacity: 0, y: 20 },
-        { opacity: 1, y: 0, duration: 0.5, ease: 'power3.out' },
+        { opacity: 1, y: 0, duration: 0.3, ease: 'power3.out' },
         '-=0.3'
       );
 
       // Phase 5: Hold
-      tl.to({}, { duration: 0.6 });
+      tl.to({}, { duration: 0.16 });
 
       // Phase 6: Exit — panels slide up like venetian blinds
       const panels = panelsRef.current.filter(Boolean);
       tl.to(panels, {
         yPercent: -100,
-        duration: 0.9,
+        duration: 0.48,
         stagger: 0.06,
         ease: 'power4.inOut',
       });
@@ -82,7 +91,7 @@ const Loader = ({ onComplete }) => {
   }, [onComplete]);
 
   return (
-    <div ref={loaderRef} id="loader" role="status" aria-label="Loading portfolio">
+    <div ref={loaderRef} id="loader" className="cinematic-loader" role="dialog" aria-label="Portfolio introduction" aria-modal="true">
       {/* Scan line */}
       <div className="scan-line" />
 
@@ -121,6 +130,7 @@ const Loader = ({ onComplete }) => {
           padding: '0 2rem',
         }}
       >
+        <div className="cinematic-loader__monogram" aria-hidden="true"><span>K</span><span>D</span></div>
         {/* Counter */}
         <div
           ref={counterRef}
@@ -173,6 +183,8 @@ const Loader = ({ onComplete }) => {
           Engineer • Educator • Builder
         </div>
       </div>
+
+      <button ref={skipRef} className="cinematic-loader__skip" type="button" onClick={() => onComplete?.()}>Skip introduction <span aria-hidden="true">↗</span></button>
 
       {/* Corner decorations */}
       <div

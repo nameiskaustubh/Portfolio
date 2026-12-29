@@ -86,6 +86,8 @@ export function useParallax(speed = -0.3) {
  * useSplitTextReveal
  */
 export function useSplitTextReveal(selector, options = {}) {
+  const { delay = 0, stagger = 0.025 } = options;
+
   useEffect(() => {
     const elements = document.querySelectorAll(selector);
     if (!elements.length) return;
@@ -115,9 +117,9 @@ export function useSplitTextReveal(selector, options = {}) {
             y:        0,
             rotateX:  0,
             duration: 0.6,
-            stagger:  options.stagger ?? 0.025,
+            stagger,
             ease:     'power4.out',
-            delay:    options.delay ?? 0,
+            delay,
           });
         },
       });
@@ -125,7 +127,7 @@ export function useSplitTextReveal(selector, options = {}) {
     });
 
     return () => triggers.forEach((t) => t.kill());
-  }, [selector]);
+  }, [selector, delay, stagger]);
 }
 
 /**
@@ -134,15 +136,21 @@ export function useSplitTextReveal(selector, options = {}) {
 export function useCountUp(ref, target, suffix = '') {
   useEffect(() => {
     if (!ref.current) return;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reducedMotion) {
+      ref.current.textContent = `${target}${suffix}`;
+      return undefined;
+    }
 
     const obj = { val: 0 };
+    let tween;
 
     const trigger = ScrollTrigger.create({
       trigger: ref.current,
       start:   'top 80%',
       once:    true,
       onEnter: () => {
-        gsap.to(obj, {
+        tween = gsap.to(obj, {
           val:      target,
           duration: 2,
           ease:     'power2.out',
@@ -153,6 +161,9 @@ export function useCountUp(ref, target, suffix = '') {
       },
     });
 
-    return () => trigger.kill();
+    return () => {
+      trigger.kill();
+      tween?.kill();
+    };
   }, [ref, target, suffix]);
 }

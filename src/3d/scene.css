@@ -1,0 +1,51 @@
+.journey-scene {
+  position: fixed;
+  z-index: 0;
+  inset: 0;
+  display: grid;
+  overflow: hidden;
+  place-items: center;
+  pointer-events: none;
+}
+
+.journey-scene--static {
+  opacity: 0.42;
+}
+
+.journey-scene--static svg {
+  width: min(78vw, 68rem);
+  height: min(70vh, 48rem);
+  overflow: visible;
+  filter: drop-shadow(0 0 18px var(--color-accent-glow-soft));
+}
+
+.journey-scene--static line {
+  stroke: var(--color-accent-light);
+  stroke-width: 0.7;
+  opacity: 0.5;
+}
+
+.journey-scene--static circle {
+  fill: var(--color-accent-light);
+}
+
+.journey-scene--static text {
+  fill: var(--color-accent-light);
+  font: 9px var(--font-mono);
+  letter-spacing: 5px;
+}
+
+.journey-scene--canvas canvas {
+  display: block;
+}
+
+@media (max-width: 767px) {
+  .journey-scene--static {
+    opacity: 0.3;
+  }
+
+  .journey-scene--static svg {
+    width: 96vw;
+    height: 56vh;
+  }
+}

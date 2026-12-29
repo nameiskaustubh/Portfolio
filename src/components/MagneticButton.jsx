@@ -26,7 +26,7 @@ const MagneticButton = ({
   useEffect(() => {
     const wrap = wrapRef.current;
     const text = textRef.current;
-    if (!wrap) return;
+    if (!wrap || window.matchMedia('(prefers-reduced-motion: reduce)').matches || !window.matchMedia('(pointer: fine)').matches) return;
 
     const onMouseMove = (e) => {
       const rect = wrap.getBoundingClientRect();
@@ -73,6 +73,7 @@ const MagneticButton = ({
   const baseStyle = {
     position: 'relative',
     display: 'inline-flex',
+    minHeight: '2.75rem',
     alignItems: 'center',
     justifyContent: 'center',
     padding: '0.875rem 2rem',
@@ -86,7 +87,7 @@ const MagneticButton = ({
     willChange: 'transform',
     overflow: 'hidden',
     transition: 'background 0.3s ease, color 0.3s ease',
-    cursor: 'none',
+    cursor: 'pointer',
   };
 
   const variants = {

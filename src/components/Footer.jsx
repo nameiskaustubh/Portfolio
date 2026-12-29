@@ -7,12 +7,14 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { FaGithub, FaLinkedin, FaEnvelope, FaFilePdf } from 'react-icons/fa';
 import { SiLeetcode, SiGeeksforgeeks } from 'react-icons/si';
+import './Footer.css';
 
 const Footer = () => {
   const year = new Date().getFullYear();
 
   return (
     <footer
+      className="site-footer"
       style={{
         background: 'var(--bg-1)',
         borderTop: '1px solid var(--border)',
@@ -23,6 +25,7 @@ const Footer = () => {
 
         {/* Top */}
         <div
+          className="site-footer__top"
           style={{
             display: 'grid',
             gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
@@ -31,7 +34,7 @@ const Footer = () => {
           }}
         >
           {/* Identity */}
-          <div>
+          <div className="site-footer__identity">
             <div
               style={{
                 fontFamily: 'var(--font-display)',
@@ -59,7 +62,7 @@ const Footer = () => {
           </div>
 
           {/* Pages */}
-          <div>
+          <div className="site-footer__pages">
             <div
               style={{
                 fontFamily: 'var(--font-mono)',
@@ -76,6 +79,8 @@ const Footer = () => {
               {[
                 { path: '/work',        label: 'Work' },
                 { path: '/teaching',    label: 'Teaching' },
+  { path: '/experience',  label: 'Experience' },
+                { path: '/professionalengagements', label: 'Research & Achievements' },
                 { path: '/capabilities', label: 'Capabilities' },
                 { path: '/dsa',         label: 'DSA' },
                 { path: '/contact',     label: 'Contact' },
@@ -101,7 +106,7 @@ const Footer = () => {
           </div>
 
           {/* Social */}
-          <div>
+          <div className="site-footer__connect">
             <div
               style={{
                 fontFamily: 'var(--font-mono)',
@@ -151,6 +156,7 @@ const Footer = () => {
 
         {/* Bottom bar */}
         <div
+          className="site-footer__bottom"
           style={{
             paddingTop: '2rem',
             borderTop: '1px solid var(--border)',

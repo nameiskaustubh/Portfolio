@@ -7,9 +7,11 @@
  */
 
 import React, { useState, useRef, useEffect } from 'react';
+import PageIntro from '../components/ui/PageIntro';
 import emailjs from '@emailjs/browser';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion as Motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import gsap from 'gsap';
+import './Contact.css';
 
 /* ── Environment variable validation ── */
 const EMAILJS_SERVICE_ID  = import.meta.env.VITE_EMAILJS_SERVICE_ID?.trim();
@@ -17,14 +19,16 @@ const EMAILJS_TEMPLATE_ID = import.meta.env.VITE_EMAILJS_TEMPLATE_ID?.trim();
 const EMAILJS_PUBLIC_KEY  = import.meta.env.VITE_EMAILJS_PUBLIC_KEY?.trim();
 
 const emailjsConfigured = Boolean(EMAILJS_SERVICE_ID && EMAILJS_TEMPLATE_ID && EMAILJS_PUBLIC_KEY);
+const CONTACT_EMAIL = 'kaustubhvdeshmukh2001@gmail.com';
 
 /* ── Animated input field ── */
-const MagneticField = ({ label, children, required }) => {
+const MagneticField = ({ label, children, required, fieldId, error }) => {
   const [focused, setFocused] = useState(false);
 
   return (
     <div style={{ position: 'relative' }}>
       <label
+        htmlFor={fieldId}
         style={{
           display: 'block',
           fontFamily: 'var(--font-mono)',
@@ -45,10 +49,10 @@ const MagneticField = ({ label, children, required }) => {
         style={{
           position: 'relative',
           borderRadius: '10px',
-          border: `1px solid ${focused ? 'rgba(129,140,248,0.5)' : 'var(--border)'}`,
-          background: focused ? 'rgba(129,140,248,0.04)' : 'var(--bg-1)',
+          border: `1px solid ${error ? 'var(--color-state-danger-border)' : focused ? 'var(--color-border-focus)' : 'var(--border)'}`,
+          background: focused ? 'var(--color-surface-hover)' : 'var(--bg-1)',
           transition: 'border-color 0.3s ease, background 0.3s ease, box-shadow 0.3s ease',
-          boxShadow: focused ? '0 0 0 3px rgba(129,140,248,0.08)' : 'none',
+          boxShadow: focused ? 'var(--state-focus-ring)' : 'none',
         }}
       >
         <div
@@ -67,58 +71,20 @@ const MagneticField = ({ label, children, required }) => {
         />
         {children}
       </div>
+      {error && <span id={`${fieldId}-error`} role="alert" style={{ display: 'block', marginTop: '0.45rem', color: 'var(--color-state-danger)', fontSize: '0.78rem' }}>{error}</span>}
     </div>
   );
 };
 
-const inputStyle = {
-  width: '100%',
-  padding: '0.85rem 1rem',
-  background: 'transparent',
-  border: 'none',
-  outline: 'none',
-  fontFamily: 'var(--font-body)',
-  fontSize: '0.9rem',
-  color: 'var(--text-1)',
-  borderRadius: '10px',
-  cursor: 'text', // FIX: text cursor visible in inputs
-};
-
 /* ── Send button with ripple ── */
-const SendButton = ({ isSubmitting, onClick }) => {
-  const btnRef = useRef(null);
-
-  const handleClick = (e) => {
-    const btn = btnRef.current;
-    if (!btn) return;
-
-    const ripple = document.createElement('span');
-    const rect = btn.getBoundingClientRect();
-    Object.assign(ripple.style, {
-      position: 'absolute',
-      borderRadius: '50%',
-      background: 'rgba(255,255,255,0.3)',
-      width: '10px',
-      height: '10px',
-      top: `${e.clientY - rect.top - 5}px`,
-      left: `${e.clientX - rect.left - 5}px`,
-      pointerEvents: 'none',
-      zIndex: '10',
-    });
-    btn.appendChild(ripple);
-    gsap.to(ripple, {
-      scale: 30, opacity: 0, duration: 0.6, ease: 'power2.out',
-      onComplete: () => ripple.remove(),
-    });
-    onClick(e);
-  };
-
+const SendButton = ({ isSubmitting }) => {
+  const prefersReducedMotion = useReducedMotion();
   return (
-    <motion.button
-      ref={btnRef}
-      type="button"
-      onClick={handleClick}
+    <Motion.button
+      className="ui-button ui-button--primary"
+      type="submit"
       disabled={isSubmitting}
+      aria-busy={isSubmitting}
       whileHover={{ scale: isSubmitting ? 1 : 1.02 }}
       whileTap={{ scale: 0.98 }}
       style={{
@@ -148,7 +114,7 @@ const SendButton = ({ isSubmitting, onClick }) => {
               width: '14px', height: '14px', borderRadius: '50%',
               border: '2px solid rgba(255,255,255,0.3)',
               borderTopColor: 'var(--text-1)',
-              animation: 'spin 0.8s linear infinite',
+              animation: prefersReducedMotion ? 'none' : 'spin 0.8s linear infinite',
             }}
           />
           Sending…
@@ -163,7 +129,7 @@ const SendButton = ({ isSubmitting, onClick }) => {
           </svg>
         </span>
       )}
-    </motion.button>
+    </Motion.button>
   );
 };
 
@@ -177,6 +143,8 @@ const Contact = () => {
   });
   const [isSubmitting,  setIsSubmitting]  = useState(false);
   const [submitStatus,  setSubmitStatus]  = useState(null);
+  const [fieldErrors, setFieldErrors] = useState({});
+  const submitLockRef = useRef(false);
 
   useEffect(() => {
     if (emailjsConfigured) {
@@ -186,6 +154,8 @@ const Contact = () => {
         console.warn('EmailJS init failed:', error);
       }
     }
+
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
 
     const ctx = gsap.context(() => {
       gsap.fromTo(
@@ -197,12 +167,32 @@ const Contact = () => {
     return () => ctx.revert();
   }, []);
 
-  const handleChange = (e) =>
-    setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
+    setFieldErrors((prev) => ({ ...prev, [name]: undefined }));
+    setSubmitStatus(null);
+  };
+
+  const validateForm = () => {
+    const errors = {};
+    if (!formData.name.trim()) errors.name = 'Enter your name.';
+    if (!formData.email.trim()) errors.email = 'Enter your email address.';
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())) errors.email = 'Enter a valid email address.';
+    if (!formData.inquiry) errors.inquiry = 'Choose an inquiry type.';
+    if (!formData.message.trim()) errors.message = 'Enter a message.';
+    setFieldErrors(errors);
+    if (Object.keys(errors).length) {
+      const firstInvalid = ['name', 'email', 'inquiry', 'message'].find((field) => errors[field]);
+      document.getElementById(`contact-${firstInvalid}`)?.focus();
+      return false;
+    }
+    return true;
+  };
 
   const handleSubmit = async (e) => {
     e?.preventDefault();
-    if (isSubmitting) return;
+    if (submitLockRef.current || !validateForm()) return;
 
     /* Guard: env vars not configured */
     if (!emailjsConfigured) {
@@ -210,17 +200,18 @@ const Contact = () => {
       return;
     }
 
+    submitLockRef.current = true;
     setIsSubmitting(true);
     setSubmitStatus(null);
 
     const templateParams = {
       name:         formData.name,
-      email:        formData.email,
+      email:        formData.email.trim(),
       organization: formData.organization,
       inquiry:      formData.inquiry,
       message:      formData.message,
       subject:      `[${formData.inquiry || 'General'}] Message from ${formData.name}`,
-      reply_to:     formData.email,
+      reply_to:     formData.email.trim(),
       time:         new Date().toLocaleString(),
     };
 
@@ -237,39 +228,15 @@ const Contact = () => {
       console.error('EmailJS error:', err);
       setSubmitStatus('error');
     } finally {
+      submitLockRef.current = false;
       setIsSubmitting(false);
     }
   };
 
   return (
-    <div style={{ background: 'var(--bg-0)', minHeight: '100vh', color: 'var(--text-1)' }}>
-      <div style={{ maxWidth: '1100px', margin: '0 auto', padding: '8rem 2.5rem 6rem' }}>
-
-        {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8 }}
-          style={{ marginBottom: '6rem' }}
-        >
-          <div className="label" style={{ marginBottom: '1.5rem' }}>Get in Touch</div>
-          <h1
-            style={{
-              fontFamily: 'var(--font-display)',
-              fontSize: 'clamp(3rem, 8vw, 7rem)',
-              letterSpacing: '0.01em',
-              lineHeight: 0.95,
-              marginBottom: '1.5rem',
-            }}
-          >
-            LET'S<br />
-            <span style={{ color: 'var(--accent)' }}>CONNECT</span>
-          </h1>
-          <p style={{ fontFamily: 'var(--font-body)', fontSize: '1rem', color: 'var(--text-3)', maxWidth: '480px', lineHeight: 1.7 }}>
-            For academic collaboration, technical work, or mentorship aligned
-            with teaching, project coordination, or production engineering.
-          </p>
-        </motion.div>
+    <div className="page-shell" data-tour="contact">
+      <div className="page-container">
+        <PageIntro eyebrow="Get in Touch" title={<>LET'S<br /><span className="page-intro__accent">CONNECT</span></>} description="For academic collaboration, technical work, or mentorship aligned with teaching, project coordination, or production engineering." />
 
         {/* Dev warning when env vars missing */}
         {!emailjsConfigured && (
@@ -291,12 +258,13 @@ const Contact = () => {
         )}
 
         {/* Grid */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '4rem', alignItems: 'start' }}>
+        <div className="ui-content-grid" style={{ alignItems: 'start' }}>
           {/* Left — Form */}
-          <div>
+          <div className="contact-console">
+            <div className="contact-console__topbar" aria-hidden="true"><span><i /><i /><i /></span><b>CONTACT / DIRECT MESSAGE</b><code>FORM 01</code></div>
             <AnimatePresence>
               {submitStatus === 'success' && (
-                <motion.div
+                <Motion.div
                   initial={{ opacity: 0, y: -10, scale: 0.97 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, scale: 0.97 }}
@@ -311,10 +279,10 @@ const Contact = () => {
                   <p style={{ fontFamily: 'var(--font-body)', fontSize: '0.875rem', color: '#34d399' }}>
                     Message sent. I'll respond within 24–48 hours.
                   </p>
-                </motion.div>
+                </Motion.div>
               )}
               {submitStatus === 'error' && (
-                <motion.div
+                <Motion.div
                   initial={{ opacity: 0, y: -10 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0 }}
@@ -327,13 +295,13 @@ const Contact = () => {
                   <p style={{ fontFamily: 'var(--font-body)', fontSize: '0.875rem', color: '#f87171' }}>
                     Failed to send. Email directly:{' '}
                     <a
-                      href="mailto:kaustubhvdeshmukh2001@gmail.com"
+                      href={`mailto:${CONTACT_EMAIL}`}
                       style={{ color: 'var(--accent)', textDecoration: 'none' }}
                     >
-                      kaustubhvdeshmukh2001@gmail.com
+                      {CONTACT_EMAIL}
                     </a>
                   </p>
-                </motion.div>
+                </Motion.div>
               )}
             </AnimatePresence>
 
@@ -344,8 +312,8 @@ const Contact = () => {
               style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}
               noValidate
             >
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
-                <MagneticField label="Name" required>
+              <div className="ui-form-grid ui-form-grid--two">
+              <MagneticField label="Name" required fieldId="contact-name" error={fieldErrors.name}>
                   <input
                     type="text"
                     name="name"
@@ -354,11 +322,13 @@ const Contact = () => {
                     onChange={handleChange}
                     placeholder="Your name"
                     required
+                    aria-invalid={Boolean(fieldErrors.name)}
+                    aria-describedby={fieldErrors.name ? 'contact-name-error' : undefined}
                     autoComplete="name"
-                    style={inputStyle}
+                    className="ui-field__control ui-field__control--bare"
                   />
                 </MagneticField>
-                <MagneticField label="Email" required>
+              <MagneticField label="Email" required fieldId="contact-email" error={fieldErrors.email}>
                   <input
                     type="email"
                     name="email"
@@ -367,13 +337,15 @@ const Contact = () => {
                     onChange={handleChange}
                     placeholder="your@email.com"
                     required
+                    aria-invalid={Boolean(fieldErrors.email)}
+                    aria-describedby={fieldErrors.email ? 'contact-email-error' : undefined}
                     autoComplete="email"
-                    style={inputStyle}
+                    className="ui-field__control ui-field__control--bare"
                   />
                 </MagneticField>
               </div>
 
-              <MagneticField label="Organization">
+              <MagneticField label="Organization" fieldId="contact-org">
                 <input
                   type="text"
                   name="organization"
@@ -382,18 +354,21 @@ const Contact = () => {
                   onChange={handleChange}
                   placeholder="Institution or company"
                   autoComplete="organization"
-                  style={inputStyle}
+                  className="ui-field__control ui-field__control--bare"
                 />
               </MagneticField>
 
-              <MagneticField label="Inquiry Type" required>
+              <MagneticField label="Inquiry Type" required fieldId="contact-inquiry" error={fieldErrors.inquiry}>
                 <select
                   name="inquiry"
                   id="contact-inquiry"
                   value={formData.inquiry}
                   onChange={handleChange}
                   required
-                  style={{ ...inputStyle, appearance: 'none', cursor: 'pointer' }}
+                  aria-invalid={Boolean(fieldErrors.inquiry)}
+                  aria-describedby={fieldErrors.inquiry ? 'contact-inquiry-error' : undefined}
+                  className="ui-field__control ui-field__control--bare"
+                  style={{ appearance: 'none', cursor: 'pointer' }}
                 >
                   <option value="" style={{ background: 'var(--bg-1)' }}>Select type</option>
                   <option value="academic"  style={{ background: 'var(--bg-1)' }}>Academic Collaboration</option>
@@ -404,7 +379,7 @@ const Contact = () => {
                 </select>
               </MagneticField>
 
-              <MagneticField label="Message" required>
+              <MagneticField label="Message" required fieldId="contact-message" error={fieldErrors.message}>
                 <textarea
                   name="message"
                   id="contact-message"
@@ -413,17 +388,19 @@ const Contact = () => {
                   placeholder="Describe your inquiry…"
                   rows={5}
                   required
-                  style={{ ...inputStyle, resize: 'none' }}
+                  aria-invalid={Boolean(fieldErrors.message)}
+                  aria-describedby={fieldErrors.message ? 'contact-message-error' : undefined}
+                  className="ui-field__control ui-field__control--bare"
                 />
               </MagneticField>
 
-              <SendButton isSubmitting={isSubmitting} onClick={handleSubmit} />
+              <SendButton isSubmitting={isSubmitting} />
             </form>
           </div>
 
           {/* Right — Info panels (unchanged from original) */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
-            <motion.div
+          <div className="contact-aside" style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
+            <Motion.div
               initial={{ opacity: 0, x: 30 }}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
@@ -432,7 +409,7 @@ const Contact = () => {
             >
               <div className="label" style={{ marginBottom: '1.25rem' }}>Direct Contact</div>
               {[
-                { label: 'Email', value: 'kaustubhvdeshmukh2001@gmail.com', link: 'mailto:kaustubhvdeshmukh2001@gmail.com' },
+                { label: 'Email', value: CONTACT_EMAIL, link: `mailto:${CONTACT_EMAIL}` },
                 { label: 'Institution', value: 'R.H. Sapat College, Nashik', link: null },
                 { label: 'Location', value: 'Nashik, Maharashtra, India', link: null },
               ].map(({ label, value, link }) => (
@@ -450,9 +427,9 @@ const Contact = () => {
                   </div>
                 </div>
               ))}
-            </motion.div>
+            </Motion.div>
 
-            <motion.div
+            <Motion.div
               initial={{ opacity: 0, x: 30 }}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
@@ -464,7 +441,7 @@ const Contact = () => {
                 Typical response within <span style={{ color: 'var(--text-1)' }}>24–48 hours</span>.
                 For urgent academic matters, mention the timeline in your message.
               </p>
-            </motion.div>
+            </Motion.div>
           </div>
         </div>
       </div>

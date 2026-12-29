@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Mic, MicOff, Volume2, VolumeX, Settings, X, Send, Sparkles } from 'lucide-react';
-import OpenAI from 'openai';
 
 const VOICE_PROFILES = {
   professor: {
@@ -50,7 +49,7 @@ const KNOWLEDGE_BASE = {
   
   projects: {
     mentii: {
-      name: "Mentii - Mental Health Support Platform",
+      name: "Mentiii - Mental Health Support Platform",
       tech: "React, Firebase, TensorFlow.js, Tailwind CSS",
       description: "Full-stack mental health platform with CBT chatbot, sentiment analysis, and mood prediction. Serving real users with sub-2-second load time.",
       links: {
@@ -99,28 +98,19 @@ const VoiceAssistant= () => {
   
   const recognitionRef = useRef(null);
   const messagesEndRef = useRef(null);
-  const openaiRef = useRef(null);
   const currentAudioRef = useRef(null);
+  const currentBlobUrlRef = useRef(null);
+  const handleUserMessageRef = useRef(null);
+  const addMessageRef = useRef(null);
+  const handleWelcomeMessageRef = useRef(null);
+  const welcomeTriggeredRef = useRef(false);
 
   useEffect(() => {
-    const apiKey = import.meta.env.VITE_OPENAI_API_KEY;
-    
-    if (!apiKey) {
-      setError('OpenAI API key not found. Please add VITE_OPENAI_API_KEY to your .env file.');
-      return;
+    if (isOpen && messages.length === 0 && !welcomeTriggeredRef.current) {
+      welcomeTriggeredRef.current = true;
+      handleWelcomeMessageRef.current?.();
     }
-
-    openaiRef.current = new OpenAI({
-      apiKey: apiKey,
-      dangerouslyAllowBrowser: true
-    });
-  }, []);
-
-  useEffect(() => {
-    if (isOpen && messages.length === 0) {
-      handleWelcomeMessage();
-    }
-  }, [isOpen]);
+  }, [isOpen, messages.length]);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -140,7 +130,7 @@ const VoiceAssistant= () => {
         setTranscript(transcriptText);
         
         if (event.results[current].isFinal) {
-          handleUserMessage(transcriptText);
+          handleUserMessageRef.current?.(transcriptText);
           setTranscript('');
         }
       };
@@ -149,7 +139,7 @@ const VoiceAssistant= () => {
         console.error('Speech recognition error:', event.error);
         setIsListening(false);
         if (event.error === 'no-speech') {
-          addMessage('system', 'No speech detected. Please try again or use text input.');
+          addMessageRef.current?.('system', 'No speech detected. Please try again or use text input.');
         }
       };
 
@@ -162,8 +152,9 @@ const VoiceAssistant= () => {
   const handleWelcomeMessage = async () => {
     const welcomeText = getWelcomeMessage();
     addMessage('assistant', welcomeText);
-    await speakWithOpenAI(welcomeText);
+    await speakWithProxy(welcomeText);
   };
+  handleWelcomeMessageRef.current = handleWelcomeMessage;
 
   const getWelcomeMessage = () => {
     if (selectedVoice === 'professor') {
@@ -202,7 +193,7 @@ const VoiceAssistant= () => {
       addMessage('assistant', response);
       
       if (!isMuted) {
-        await speakWithOpenAI(response);
+        await speakWithProxy(response);
       }
     } catch (error) {
       console.error('Error generating response:', error);
@@ -211,6 +202,7 @@ const VoiceAssistant= () => {
       setIsProcessing(false);
     }
   };
+  handleUserMessageRef.current = handleUserMessage;
 
   const generateResponse = (userQuery) => {
     const query = userQuery.toLowerCase();
@@ -265,7 +257,7 @@ const VoiceAssistant= () => {
   };
 
   const formatProjectsResponse = () => {
-    return "Recent work includes Mentii, a mental health platform built with React and Firebase serving real users with sentiment analysis. Also developed Paste App, a clipboard manager using Redux Toolkit, and a weather application with real-time forecasting. All demonstrate production-grade architecture.";
+    return "Recent work includes Mentiii, a mental health platform built with React and Firebase serving real users with sentiment analysis. Also developed Paste App, a clipboard manager using Redux Toolkit, and a weather application with real-time forecasting. All demonstrate production-grade architecture.";
   };
 
   const formatTeachingResponse = () => {
@@ -288,8 +280,8 @@ const VoiceAssistant= () => {
     return "Pricing depends on project scope, timeline, and complexity. For academic collaboration or technical consulting, let's discuss your specific needs. Email me at kaustubhvdeshmukh2001@gmail.com to start the conversation.";
   };
 
-  const speakWithOpenAI = async (text) => {
-    if (isMuted || !openaiRef.current) return;
+  const speakWithProxy = async (text) => {
+    if (isMuted) return;
     
     setIsSpeaking(true);
     
@@ -300,18 +292,27 @@ const VoiceAssistant= () => {
         currentAudioRef.current = null;
       }
 
-      const profile = VOICE_PROFILES[selectedVoice];
-      
-      const mp3 = await openaiRef.current.audio.speech.create({
-        model: "tts-1",
-        voice: profile.openaiVoice,
-        input: text,
-        speed: profile.speed
-      });
+      if (currentBlobUrlRef.current) {
+        URL.revokeObjectURL(currentBlobUrlRef.current);
+        currentBlobUrlRef.current = null;
+      }
 
-      const buffer = await mp3.arrayBuffer();
+      const profile = VOICE_PROFILES[selectedVoice] ?? VOICE_PROFILES.professional;
+      const response = await fetch('/api/speak', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          text,
+          voice: profile.openaiVoice,
+          speed: profile.speed,
+        }),
+      });
+      if (!response.ok) throw new Error(`Voice service returned ${response.status}`);
+
+      const buffer = await response.arrayBuffer();
       const blob = new Blob([buffer], { type: 'audio/mpeg' });
       const url = URL.createObjectURL(blob);
+      currentBlobUrlRef.current = url;
       
       const audio = new Audio(url);
       currentAudioRef.current = audio;
@@ -319,27 +320,31 @@ const VoiceAssistant= () => {
       audio.onended = () => {
         setIsSpeaking(false);
         URL.revokeObjectURL(url);
+        currentBlobUrlRef.current = null;
         currentAudioRef.current = null;
       };
       
       audio.onerror = (e) => {
         console.error('Audio playback error:', e);
         setIsSpeaking(false);
+        URL.revokeObjectURL(url);
+        currentBlobUrlRef.current = null;
         currentAudioRef.current = null;
       };
       
       await audio.play();
       
     } catch (error) {
-      console.error('OpenAI TTS error:', error);
+      console.error('Voice proxy error:', error);
       setIsSpeaking(false);
-      addMessage('system', 'Voice output failed. Please check your API key and try again.');
+      setError('Voice output is unavailable. Text chat remains available.');
     }
   };
 
   const addMessage = (role, content) => {
     setMessages(prev => [...prev, { role, content, timestamp: new Date() }]);
   };
+  addMessageRef.current = addMessage;
 
   const handleTextSubmit = () => {
     if (userInput.trim()) {
