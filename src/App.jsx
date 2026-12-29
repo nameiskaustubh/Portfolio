@@ -14,7 +14,7 @@
  */
 
 import { useState, useEffect, useRef, lazy, Suspense } from 'react';
-import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, MotionConfig, motion as Motion, useReducedMotion } from 'framer-motion';
 import gsap from 'gsap';
 import ScrollTrigger from 'gsap/ScrollTrigger';
@@ -132,8 +132,11 @@ function AppShell() {
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
   const [sceneEnabled, setSceneEnabled] = useState(true);
   const [sceneCapable, setSceneCapable] = useState(false);
+  const [sceneForce, setSceneForce] = useState(false);
+  const [sceneReason, setSceneReason] = useState('Checking 3D support');
   const [isMobile, setIsMobile] = useState(() => window.matchMedia('(max-width: 767px)').matches);
   const location = useLocation();
+  const navigate = useNavigate();
   const prefersReducedMotion = useReducedMotion();
   const [theme, setTheme] = useState(() => {
     const saved = localStorage.getItem('portfolio-theme');
@@ -145,10 +148,29 @@ function AppShell() {
     let timeoutId;
     let idleId;
     const probe = () => {
-      if (!cancelled) setSceneCapable(canRenderScene());
+      if (cancelled) return;
+      if (prefersReducedMotion) {
+        setSceneReason('Reduced motion is enabled');
+        setSceneCapable(false);
+        return;
+      }
+      if (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2) {
+        setSceneReason('This device is below the 3D speed threshold');
+        setSceneCapable(false);
+        return;
+      }
+      if (navigator.deviceMemory && navigator.deviceMemory <= 2) {
+        setSceneReason('This device is below the 3D memory threshold');
+        setSceneCapable(false);
+        return;
+      }
+      const capable = canRenderScene();
+      setSceneReason(capable ? '' : 'WebGL is unavailable');
+      setSceneCapable(capable);
     };
 
     if (prefersReducedMotion) {
+      setSceneReason('Reduced motion is enabled');
       setSceneCapable(false);
       return () => { cancelled = true; };
     }
@@ -179,7 +201,7 @@ function AppShell() {
   }, [theme]);
 
   const sceneLayer = sceneEnabled && (
-    sceneCapable ? (
+    sceneCapable || sceneForce ? (
       <ErrorBoundary fallback={<StaticStructure pathname={location.pathname} />}>
         <Suspense fallback={<StaticStructure pathname={location.pathname} />}>
           <Scene
@@ -189,7 +211,18 @@ function AppShell() {
           />
         </Suspense>
       </ErrorBoundary>
-    ) : <StaticStructure pathname={location.pathname} />
+    ) : (
+      <>
+        <StaticStructure pathname={location.pathname} />
+        <div className="road-trip-fallback" role="status">
+          <span>{sceneReason}. Quick view is active.</span>
+          <button type="button" onClick={() => navigate(location.pathname === '/' ? '/work' : '/')}>Quick view</button>
+          {sceneReason === 'WebGL is unavailable' && (
+            <button type="button" onClick={() => setSceneForce(true)}>Start 3D anyway</button>
+          )}
+        </div>
+      </>
+    )
   );
 
   return (

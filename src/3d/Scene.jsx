@@ -1,6 +1,7 @@
 import { Canvas, useThree } from '@react-three/fiber';
 import { useEffect } from 'react';
 import ParticleField from './ParticleField';
+import RoadTripScene from './RoadTripScene';
 import './scene.css';
 
 function FrameBridge({ frameAdvanceRef }) {
@@ -18,6 +19,10 @@ function FrameBridge({ frameAdvanceRef }) {
 }
 
 export default function Scene({ pathname = '/', particleCount = 1200, frameAdvanceRef }) {
+  if (pathname === '/' || pathname === '/work') {
+    return <RoadTripScene route={pathname} />;
+  }
+
   return (
     <div className="journey-scene journey-scene--canvas" aria-hidden="true">
       <Canvas
